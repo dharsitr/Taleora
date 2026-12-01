@@ -36,6 +36,9 @@ export function Footer() {
             <Link href="/feedback" className="hover:text-primary transition-colors">
               Feedback
             </Link>
+            <Link href="/terms" className="hover:text-primary transition-colors">
+              Terms
+            </Link>
           </div>
         </div>
 

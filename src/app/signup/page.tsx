@@ -38,6 +38,7 @@ function SignupForm() {
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [acceptedTerms, setAcceptedTerms] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
@@ -59,6 +60,9 @@ function SignupForm() {
     }
     if (password !== confirmPassword) {
       return "Passwords do not match.";
+    }
+    if (!acceptedTerms) {
+      return "Please accept the Terms and Conditions to create your account.";
     }
     return null;
   };
@@ -99,6 +103,7 @@ function SignupForm() {
           data: {
             full_name: fullName.trim(),
             username: cleanUsername,
+            terms_accepted_at: new Date().toISOString(),
           },
           emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
         },
@@ -332,11 +337,39 @@ function SignupForm() {
                 </div>
               )}
 
+              {/* Terms and Conditions Checkbox */}
+              <label
+                htmlFor="acceptTerms"
+                className="flex items-start gap-2.5 p-3 rounded-xl border border-border/70 bg-secondary/30 hover:bg-secondary/50 transition-colors cursor-pointer text-xs text-muted-foreground select-none"
+              >
+                <input
+                  id="acceptTerms"
+                  name="acceptTerms"
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-border accent-amber-500 cursor-pointer shrink-0"
+                />
+                <span className="leading-relaxed">
+                  I accept the{" "}
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-amber-500 hover:underline font-semibold"
+                  >
+                    Terms and Conditions
+                  </Link>
+                  .
+                </span>
+              </label>
+
               <Button
                 type="submit"
                 size="lg"
-                disabled={loading}
-                className="w-full mt-2 h-12 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 text-white shadow-lg shadow-amber-500/25 border border-amber-400/30 gap-2 cursor-pointer transition-all"
+                disabled={loading || !acceptedTerms}
+                className="w-full mt-1 h-12 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-lg shadow-amber-500/25 border border-amber-400/30 gap-2 cursor-pointer transition-all"
               >
                 {loading ? (
                   <>

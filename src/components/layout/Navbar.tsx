@@ -101,12 +101,13 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
     { label: "Library", href: "/library" },
     { label: "Goals", href: "/goals" },
     { label: "Studio", href: "/studio" },
+    { label: "Feedback", href: "/feedback" },
   ];
 
   return (
     <>
       <header className="sticky top-2.5 sm:top-4 z-40 w-full px-2.5 sm:px-6 pointer-events-none">
-        <div className="max-w-5xl mx-auto h-13 sm:h-16 px-3 sm:px-6 rounded-full border border-amber-500/25 bg-background/85 dark:bg-[#0B0D11]/90 backdrop-blur-2xl shadow-2xl shadow-black/50 flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto transition-all">
+        <div className="max-w-6xl mx-auto h-13 sm:h-16 px-3 sm:px-6 rounded-full border border-amber-500/25 bg-background/85 dark:bg-[#0B0D11]/90 backdrop-blur-2xl shadow-2xl shadow-black/50 flex items-center justify-between gap-2 sm:gap-4 pointer-events-auto transition-all">
           {/* Left: Mobile Menu Trigger & Taleora Wireframe Logo */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
