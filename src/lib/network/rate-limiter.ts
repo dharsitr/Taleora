@@ -148,3 +148,143 @@ export function enforceRateLimit(
 
   return { allowed: true, headers: rateLimitHeaders };
 }
+
+export interface RateLimitPolicy {
+  endpointKey: string;
+  ipLimit: number;
+  userLimit: number;
+  windowMs: number;
+}
+
+function envInt(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const parsed = parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+export function getRateLimitPolicies(): Record<string, RateLimitPolicy> {
+  return {
+    publicRead: {
+      endpointKey: "publicRead",
+      ipLimit: envInt("RATE_LIMIT_PUBLIC_IP", 80),
+      userLimit: envInt("RATE_LIMIT_PUBLIC_USER", 120),
+      windowMs: 60_000,
+    },
+    storyPublish: {
+      endpointKey: "storyPublish",
+      ipLimit: envInt("RATE_LIMIT_PUBLISH_IP", 30),
+      userLimit: envInt("RATE_LIMIT_PUBLISH_USER", 20),
+      windowMs: 60_000,
+    },
+    ingest: {
+      endpointKey: "ingest",
+      ipLimit: envInt("RATE_LIMIT_INGEST_IP", 15),
+      userLimit: envInt("RATE_LIMIT_INGEST_USER", 10),
+      windowMs: 60_000,
+    },
+    admin: {
+      endpointKey: "admin",
+      ipLimit: envInt("RATE_LIMIT_ADMIN_IP", 120),
+      userLimit: envInt("RATE_LIMIT_ADMIN_USER", 120),
+      windowMs: 60_000,
+    },
+    health: {
+      endpointKey: "health",
+      ipLimit: envInt("RATE_LIMIT_HEALTH_IP", 300),
+      userLimit: envInt("RATE_LIMIT_HEALTH_USER", 300),
+      windowMs: 60_000,
+    },
+  };
+}
+
+/**
+ * Multi-dimensional rate limit enforcement:
+ * Enforces BOTH IP-based and User-based limits scoped to the endpoint policy.
+ */
+export function enforcePolicyRateLimit(
+  req: NextRequest,
+  policyName: string,
+  userId?: string | null,
+  endpointOverride?: string
+): { allowed: true; headers: Record<string, string> } | { allowed: false; response: NextResponse } {
+  const policies = getRateLimitPolicies();
+  const policy = policies[policyName] || policies.publicRead;
+  const endpoint = endpointOverride || policy.endpointKey;
+
+  const forwarded = req.headers.get("x-forwarded-for");
+  const realIp = req.headers.get("x-real-ip");
+  const ip = forwarded ? forwarded.split(",")[0].trim() : realIp || "127.0.0.1";
+
+  const ipRes = apiRateLimiter.check(`ep:${endpoint}:ip:${ip}`, policy.ipLimit, policy.windowMs);
+  if (!ipRes.success) {
+    const headers: Record<string, string> = {
+      "RateLimit-Limit": String(ipRes.limit),
+      "RateLimit-Remaining": "0",
+      "RateLimit-Reset": String(ipRes.resetTimestamp),
+      "RateLimit-Policy": `${policy.ipLimit};w=${Math.ceil(policy.windowMs / 1000)};scope=ip`,
+      "Retry-After": String(ipRes.resetSeconds),
+    };
+    return {
+      allowed: false,
+      response: NextResponse.json(
+        {
+          error: "Rate limit exceeded",
+          scope: "ip",
+          endpoint,
+          retryAfter: ipRes.resetSeconds,
+        },
+        { status: 429, headers }
+      ),
+    };
+  }
+
+  if (userId) {
+    const userRes = apiRateLimiter.check(
+      `ep:${endpoint}:user:${userId}`,
+      policy.userLimit,
+      policy.windowMs
+    );
+    if (!userRes.success) {
+      const headers: Record<string, string> = {
+        "RateLimit-Limit": String(userRes.limit),
+        "RateLimit-Remaining": "0",
+        "RateLimit-Reset": String(userRes.resetTimestamp),
+        "RateLimit-Policy": `${policy.userLimit};w=${Math.ceil(policy.windowMs / 1000)};scope=user`,
+        "Retry-After": String(userRes.resetSeconds),
+      };
+      return {
+        allowed: false,
+        response: NextResponse.json(
+          {
+            error: "Rate limit exceeded",
+            scope: "user",
+            endpoint,
+            retryAfter: userRes.resetSeconds,
+          },
+          { status: 429, headers }
+        ),
+      };
+    }
+
+    return {
+      allowed: true,
+      headers: {
+        "RateLimit-Limit": String(userRes.limit),
+        "RateLimit-Remaining": String(userRes.remaining),
+        "RateLimit-Reset": String(userRes.resetTimestamp),
+        "RateLimit-Policy": `${policy.userLimit};w=${Math.ceil(policy.windowMs / 1000)};scope=user+ip`,
+      },
+    };
+  }
+
+  return {
+    allowed: true,
+    headers: {
+      "RateLimit-Limit": String(ipRes.limit),
+      "RateLimit-Remaining": String(ipRes.remaining),
+      "RateLimit-Reset": String(ipRes.resetTimestamp),
+      "RateLimit-Policy": `${policy.ipLimit};w=${Math.ceil(policy.windowMs / 1000)};scope=ip`,
+    },
+  };
+}

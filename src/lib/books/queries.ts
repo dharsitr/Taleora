@@ -584,7 +584,7 @@ async function fetchBookBySlugUncached(slugOrId: string): Promise<BookDetail | n
 
         const recoveredDetail: BookDetail = {
           ...directBook,
-          author: authorRes.data as any,
+          author: authorRes.data as BookDetail["author"],
           genres,
           chapters,
         };

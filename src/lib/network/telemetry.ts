@@ -11,6 +11,19 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import {
+  circuitBreakerRegistry,
+  CircuitBreakerSnapshot,
+} from "@/lib/infra/circuit-breaker";
+
+export interface InfrastructureAlert {
+  id: string;
+  severity: "warning" | "critical";
+  category: "latency" | "errors" | "circuit_breaker" | "rate_limit";
+  title: string;
+  message: string;
+  timestamp: string;
+}
 
 export interface RequestLogEntry {
   id: string;
@@ -52,6 +65,8 @@ export interface NetworkMetricsData {
     misses: number;
     hitRatioPercentage: number;
   };
+  circuitBreakers?: CircuitBreakerSnapshot[];
+  alerts?: InfrastructureAlert[];
   recentRequests: RequestLogEntry[];
 }
 
@@ -274,8 +289,83 @@ class NetworkTelemetryCollector {
         misses: this.cacheMisses,
         hitRatioPercentage,
       },
+      circuitBreakers: circuitBreakerRegistry.getAllSnapshots(),
+      alerts: this.computeAlerts({
+        p95Ms,
+        errorRatePercentage,
+        totalTrackedRequests,
+      }),
       recentRequests: [...this.recentRequests],
     };
+  }
+
+  /**
+   * Evaluate live SRE alert rules from actual runtime telemetry.
+   */
+  private computeAlerts(stats: {
+    p95Ms: number;
+    errorRatePercentage: number;
+    totalTrackedRequests: number;
+  }): InfrastructureAlert[] {
+    const alerts: InfrastructureAlert[] = [];
+    const now = new Date().toISOString();
+
+    for (const cb of circuitBreakerRegistry.getAllSnapshots()) {
+      if (cb.state === "OPEN") {
+        alerts.push({
+          id: `cb-open-${cb.name}`,
+          severity: "critical",
+          category: "circuit_breaker",
+          title: `Circuit Breaker OPEN: ${cb.name}`,
+          message: `Upstream "${cb.name}" exceeded failure threshold (${cb.failureCount}/${cb.failureThreshold}). Requests are short-circuiting.`,
+          timestamp: cb.lastStateChangeAt,
+        });
+      } else if (cb.state === "HALF_OPEN") {
+        alerts.push({
+          id: `cb-half-${cb.name}`,
+          severity: "warning",
+          category: "circuit_breaker",
+          title: `Circuit Breaker HALF-OPEN: ${cb.name}`,
+          message: `Upstream "${cb.name}" is probing recovery.`,
+          timestamp: cb.lastStateChangeAt,
+        });
+      }
+    }
+
+    if (stats.totalTrackedRequests >= 10 && stats.errorRatePercentage >= 5) {
+      alerts.push({
+        id: "high-error-rate",
+        severity: stats.errorRatePercentage >= 15 ? "critical" : "warning",
+        category: "errors",
+        title: `Elevated Error Rate (${stats.errorRatePercentage}%)`,
+        message: `API error rate exceeded 5% across ${stats.totalTrackedRequests} requests.`,
+        timestamp: now,
+      });
+    }
+
+    if (stats.p95Ms >= 1500) {
+      alerts.push({
+        id: "high-p95-latency",
+        severity: stats.p95Ms >= 3000 ? "critical" : "warning",
+        category: "latency",
+        title: `High P95 Latency (${stats.p95Ms}ms)`,
+        message: `95th percentile response time exceeded 1500ms SLA target.`,
+        timestamp: now,
+      });
+    }
+
+    if (this.throttledCount >= 20) {
+      alerts.push({
+        id: "high-throttling",
+        severity: "warning",
+        category: "rate_limit",
+        title: `Elevated 429 Throttling (${this.throttledCount} blocked)`,
+        message: `Rate limiter blocked ${this.throttledCount} requests in the current window.`,
+        timestamp: now,
+      });
+    }
+
+    return alerts;
   }
 
   /**

@@ -1,0 +1,97 @@
+name: Taleora CD — Deploy, Validate & Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Container image tag (SHA or latest)"
+        required: true
+        default: "latest"
+      environment:
+        description: "Target deployment environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+concurrency:
+  group: cd-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.environment || 'staging' }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure kubeconfig
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "KUBECONFIG_B64 secret is not configured." >&2
+            exit 1
+          fi
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Sync Kubernetes secrets (without logging values)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl create secret generic taleora-secrets -n taleora \
+            --from-literal=NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \
+            --from-literal=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" \
+            --from-literal=SUPABASE_SECRET_KEY="$SUPABASE_SECRET_KEY" \
+            --from-literal=CRON_SECRET="$CRON_SECRET" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Apply manifests and roll out image
+        env:
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || 'latest' }}
+        run: |
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/service.yaml
+          kubectl apply -f k8s/deployment.yaml
+          kubectl apply -f k8s/hpa.yaml
+          kubectl apply -f k8s/pdb.yaml
+          kubectl apply -f k8s/ingress.yaml
+          kubectl set image deployment/taleora-web \
+            taleora-web=ghcr.io/${{ github.repository }}:${IMAGE_TAG} -n taleora
+
+      - name: Wait for rollout & validate health (auto-rollback on failure)
+        env:
+          HEALTH_URL: ${{ vars.HEALTH_CHECK_URL }}
+        run: |
+          if ! kubectl rollout status deployment/taleora-web -n taleora --timeout=180s; then
+            echo "Rollout failed — initiating automatic rollback..." >&2
+            kubectl rollout undo deployment/taleora-web -n taleora
+            kubectl rollout status deployment/taleora-web -n taleora --timeout=120s
+            exit 1
+          fi
+
+          if [ -n "$HEALTH_URL" ]; then
+            for i in 1 2 3 4 5; do
+              STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${HEALTH_URL}/api/health/ready" || true)
+              if [ "$STATUS" = "200" ]; then
+                echo "Readiness check passed (HTTP 200)."
+                exit 0
+              fi
+              sleep 5
+            done
+            echo "Readiness check failed — rolling back deployment..." >&2
+            kubectl rollout undo deployment/taleora-web -n taleora
+            exit 1
+          fi

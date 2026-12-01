@@ -98,7 +98,7 @@ interface StudioDraftState {
       | "status"
       | "scheduleType"
       | "scheduledDateTime",
-    value: any
+    value: string | number | ChapterStatus | ScheduleType
   ) => void;
   setAutosaveStatus: (status: AutosaveStatus) => void;
   markSaved: () => void;

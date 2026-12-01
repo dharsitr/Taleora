@@ -423,6 +423,81 @@ export function AdminNetworkTab() {
           </table>
         </div>
       </div>
+
+      {/* Circuit Breakers & Live SRE Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              <span>Circuit Breakers</span>
+            </h3>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {(metrics?.circuitBreakers || []).length} registered
+            </span>
+          </div>
+          <div className="space-y-2">
+            {(metrics?.circuitBreakers || []).map((cb) => (
+              <div
+                key={cb.name}
+                className="flex items-center justify-between p-3 rounded-xl bg-secondary/40 border border-border/60 text-xs"
+              >
+                <div className="flex flex-col">
+                  <span className="font-mono font-semibold text-foreground">{cb.name}</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    Failures: {cb.failureCount}/{cb.failureThreshold} · Rejected: {cb.totalRejected}
+                  </span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    cb.state === "CLOSED"
+                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                      : cb.state === "HALF_OPEN"
+                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                  }`}
+                >
+                  {cb.state}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-border/80 bg-card space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-500" />
+              <span>Active Infrastructure Alerts</span>
+            </h3>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {(metrics?.alerts || []).length} active
+            </span>
+          </div>
+          {(metrics?.alerts || []).length === 0 ? (
+            <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>All SLA thresholds nominal (latency, error rate, and circuit breakers healthy).</span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {(metrics?.alerts || []).map((alert) => (
+                <div
+                  key={alert.id}
+                  className={`p-3 rounded-xl border text-xs ${
+                    alert.severity === "critical"
+                      ? "bg-rose-500/10 border-rose-500/30 text-rose-400"
+                      : "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                  }`}
+                >
+                  <div className="font-semibold">{alert.title}</div>
+                  <div className="text-[11px] opacity-85 mt-0.5">{alert.message}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

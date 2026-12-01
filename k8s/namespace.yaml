@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: taleora
+  labels:
+    app.kubernetes.io/name: taleora
+    app.kubernetes.io/part-of: taleora-platform

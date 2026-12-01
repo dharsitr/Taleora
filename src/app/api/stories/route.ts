@@ -6,8 +6,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { withNetworkTelemetry } from "@/lib/network/telemetry";
-import { enforceRateLimit } from "@/lib/network/rate-limiter";
+import { withApiGateway } from "@/lib/infra/api-gateway";
+import { executeResilient } from "@/lib/infra/resilience";
 import { buildCachedResponse, storyCache } from "@/lib/network/cache";
 import {
   validateStoryPayload,
@@ -17,164 +17,156 @@ import { slugify } from "@/lib/utils";
 
 // GET /api/stories
 export async function GET(req: NextRequest) {
-  return withNetworkTelemetry(req, async () => {
-    // 1. Rate Limiting Check
-    const rateCheck = enforceRateLimit(req, "publicRead");
-    if (!rateCheck.allowed) {
-      return rateCheck.response;
-    }
+  return withApiGateway(
+    req,
+    { endpointName: "stories:list", rateLimitPolicy: "publicRead" },
+    async () => {
+      const url = new URL(req.url);
+      const params = validateStoryQueryParams(url);
+      const cacheKey = `stories:list:${JSON.stringify(params)}`;
 
-    const url = new URL(req.url);
-    const params = validateStoryQueryParams(url);
-    const cacheKey = `stories:list:${JSON.stringify(params)}`;
-
-    // 2. Fetch or Return Cached ETag Response
-    return buildCachedResponse(
-      req,
-      cacheKey,
-      async () => {
-        const supabase = await createClient();
-        let query = supabase
-          .from("books")
-          .select(
-            `
+      // Fetch or Return Cached ETag Response with Circuit Breaker & Retries
+      return buildCachedResponse(
+        req,
+        cacheKey,
+        async () => {
+          return executeResilient("supabase-db", async () => {
+            const supabase = await createClient();
+            let query = supabase
+              .from("books")
+              .select(
+                `
             *,
             author:authors(*),
             book_genres(
               genre:genres(*)
             )
           `
-          )
-          .eq("status", "published");
+              )
+              .eq("status", "published");
 
-        if (params.search) {
-          query = query.or(
-            `title.ilike.%${params.search}%,description.ilike.%${params.search}%`
-          );
-        }
+            if (params.search) {
+              query = query.or(
+                `title.ilike.%${params.search}%,description.ilike.%${params.search}%`
+              );
+            }
 
-        if (params.sort === "rating") {
-          query = query.order("average_rating", { ascending: false });
-        } else if (params.sort === "popular") {
-          query = query.order("reads_count", { ascending: false });
-        } else {
-          query = query.order("created_at", { ascending: false });
-        }
+            if (params.sort === "rating") {
+              query = query.order("average_rating", { ascending: false });
+            } else if (params.sort === "popular") {
+              query = query.order("reads_count", { ascending: false });
+            } else {
+              query = query.order("created_at", { ascending: false });
+            }
 
-        query = query.range(params.offset, params.offset + params.limit - 1);
+            query = query.range(params.offset, params.offset + params.limit - 1);
 
-        const { data, error } = await query;
-        if (error) {
-          throw new Error(error.message);
-        }
+            const { data, error } = await query;
+            if (error) {
+              throw new Error(error.message);
+            }
 
-        // Transform genres array
-        const stories = (data || []).map((b) => ({
-          ...b,
-          genres: (b.book_genres || []).map((bg: { genre: unknown }) => bg.genre).filter(Boolean),
-        }));
+            // Transform genres array
+            const stories = (data || []).map((b) => ({
+              ...b,
+              genres: (b.book_genres || []).map((bg: { genre: unknown }) => bg.genre).filter(Boolean),
+            }));
 
-        return {
-          stories,
-          total: stories.length,
-          limit: params.limit,
-          offset: params.offset,
-        };
-      },
-      60 // 60 seconds TTL
-    );
-  });
+            return {
+              stories,
+              total: stories.length,
+              limit: params.limit,
+              offset: params.offset,
+            };
+          });
+        },
+        60 // 60 seconds TTL
+      );
+    }
+  );
 }
 
 // POST /api/stories
 export async function POST(req: NextRequest) {
-  return withNetworkTelemetry(req, async () => {
-    // 1. Secure Authentication Check
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+  return withApiGateway(
+    req,
+    {
+      endpointName: "stories:create",
+      rateLimitPolicy: "storyPublish",
+      requireAuth: true,
+      idempotent: true,
+      requireJsonBody: true,
+    },
+    async (ctx) => {
+      const supabase = await createClient();
+      const userId = ctx.userId!;
 
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Unauthorized", message: "Authentication required to publish stories." },
-        { status: 401 }
-      );
-    }
-
-    // 2. Rate Limiting Check
-    const rateCheck = enforceRateLimit(req, "storyPublish", user.id);
-    if (!rateCheck.allowed) {
-      return rateCheck.response;
-    }
-
-    // 3. Request Payload Parsing & Validation
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return NextResponse.json(
-        { error: "Bad Request", message: "Invalid JSON in request body." },
-        { status: 400 }
-      );
-    }
-
-    const validation = validateStoryPayload(rawBody);
-    if (!validation.success || !validation.data) {
-      return NextResponse.json(
-        { error: "Validation Error", details: validation.errors },
-        { status: 400 }
-      );
-    }
-
-    const input = validation.data;
-
-    // 4. Ensure or fetch Author Profile
-    let authorId: string | null = null;
-    const { data: existingAuthor } = await supabase
-      .from("authors")
-      .select("id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (existingAuthor) {
-      authorId = existingAuthor.id;
-    } else {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("username, full_name")
-        .eq("id", user.id)
-        .single();
-
-      const authorName = profile?.full_name || profile?.username || "Story Author";
-      const { data: newAuthor, error: authorErr } = await supabase
-        .from("authors")
-        .insert({
-          user_id: user.id,
-          name: authorName,
-          slug: `${slugify(authorName)}-${Math.random().toString(36).slice(2, 6)}`,
-        })
-        .select("id")
-        .single();
-
-      if (authorErr || !newAuthor) {
+      // Request Payload Parsing & Validation
+      let rawBody: unknown;
+      try {
+        rawBody = await req.json();
+      } catch {
         return NextResponse.json(
-          { error: "Database Error", message: "Failed to create author profile." },
-          { status: 500 }
+          { error: "Bad Request", message: "Invalid JSON in request body." },
+          { status: 400 }
         );
       }
-      authorId = newAuthor.id;
-    }
 
-    // 5. Generate unique slug and insert story
-    const baseSlug = slugify(input.title) || "story";
-    const uniqueSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 7)}`;
+      const validation = validateStoryPayload(rawBody);
+      if (!validation.success || !validation.data) {
+        return NextResponse.json(
+          { error: "Validation Error", details: validation.errors },
+          { status: 400 }
+        );
+      }
 
-    const { data: story, error: insertErr } = await supabase
-      .from("books")
+      const input = validation.data;
+
+      // Ensure or fetch Author Profile
+      let authorId: string | null = null;
+      const { data: existingAuthor } = await supabase
+        .from("authors")
+        .select("id")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (existingAuthor) {
+        authorId = existingAuthor.id;
+      } else {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("username, full_name")
+          .eq("id", userId)
+          .single();
+
+        const authorName = profile?.full_name || profile?.username || "Story Author";
+        const { data: newAuthor, error: authorErr } = await supabase
+          .from("authors")
+          .insert({
+            user_id: userId,
+            name: authorName,
+            slug: `${slugify(authorName)}-${Math.random().toString(36).slice(2, 6)}`,
+          })
+          .select("id")
+          .single();
+
+        if (authorErr || !newAuthor) {
+          return NextResponse.json(
+            { error: "Database Error", message: "Failed to create author profile." },
+            { status: 500 }
+          );
+        }
+        authorId = newAuthor.id;
+      }
+
+      // Generate unique slug and insert story
+      const baseSlug = slugify(input.title) || "story";
+      const uniqueSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 7)}`;
+
+      const { data: story, error: insertErr } = await supabase
+        .from("books")
       .insert({
-        user_id: user.id,
+        user_id: userId,
         author_id: authorId,
         title: input.title,
         subtitle: input.subtitle,
@@ -221,8 +213,8 @@ export async function POST(req: NextRequest) {
       },
       {
         status: 201,
-        headers: rateCheck.headers,
       }
     );
-  });
+  }
+  );
 }

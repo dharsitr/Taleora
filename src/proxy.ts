@@ -2,7 +2,17 @@ import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request);
+  const requestId =
+    request.headers.get("x-request-id") ||
+    `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  const traceId =
+    request.headers.get("x-trace-id") ||
+    `trc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+
+  const response = await updateSession(request);
+  response.headers.set("X-Request-Id", requestId);
+  response.headers.set("X-Trace-Id", traceId);
+  return response;
 }
 
 export default proxy;

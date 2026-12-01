@@ -51,18 +51,19 @@ function ResponsiveCameraRig({
   mouseOffset: { x: number; y: number };
   prefersReducedMotion?: boolean;
 }) {
-  const { camera } = useThree();
-
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const speed = prefersReducedMotion ? 14 : 5.2;
     const destX = targetX + mouseOffset.x;
     const destY = 0.1 + mouseOffset.y;
     const destZ = targetZ;
 
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, destX, speed, delta);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, destY, speed, delta);
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, destZ, speed, delta);
-    camera.lookAt(camera.position.x, 0, 0);
+    const cam = state.camera;
+    cam.position.set(
+      THREE.MathUtils.damp(cam.position.x, destX, speed, delta),
+      THREE.MathUtils.damp(cam.position.y, destY, speed, delta),
+      THREE.MathUtils.damp(cam.position.z, destZ, speed, delta)
+    );
+    cam.lookAt(cam.position.x, 0, 0);
   });
 
   return null;

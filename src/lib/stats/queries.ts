@@ -167,7 +167,7 @@ export function calculateStreaks(dates: string[]): { currentStreak: number; long
   // Count consecutive active days leading up to today/yesterday
   let consecutiveDays = 0;
   if (hasReadToday || hasReadYesterday) {
-    let checkDate = hasReadToday ? new Date(now) : yesterdayDate;
+    const checkDate = hasReadToday ? new Date(now) : yesterdayDate;
 
     while (true) {
       const checkStr = formatYmd(checkDate);
