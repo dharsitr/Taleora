@@ -8,7 +8,7 @@ data:
   K8S_NAMESPACE: "taleora"
   LOG_LEVEL: "info"
   NEXT_PUBLIC_APP_NAME: "Taleora"
-  NEXT_PUBLIC_APP_URL: "https://taleora.example.com"
+  NEXT_PUBLIC_APP_URL: "https://taleora.co.in"
   RATE_LIMIT_PUBLIC_IP: "80"
   RATE_LIMIT_PUBLIC_USER: "120"
   RATE_LIMIT_PUBLISH_IP: "30"

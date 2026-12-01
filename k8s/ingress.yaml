@@ -18,10 +18,21 @@ metadata:
 spec:
   tls:
     - hosts:
-        - taleora.example.com
+        - taleora.co.in
+        - www.taleora.co.in
       secretName: taleora-tls-cert
   rules:
-    - host: taleora.example.com
+    - host: taleora.co.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: taleora-web
+                port:
+                  number: 3000
+    - host: www.taleora.co.in
       http:
         paths:
           - path: /

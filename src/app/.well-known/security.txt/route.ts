@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
  * Serves /.well-known/security.txt with standard directives.
  */
 export async function GET() {
-  const contactEmail = process.env.SECURITY_CONTACT_EMAIL || "security@taleora.app";
+  const contactEmail = process.env.SECURITY_CONTACT_EMAIL || "taleora.offical@gmail.com";
   const appUrl = env.appUrl.replace(/\/$/, "");
   
   // RFC 9116 requires an explicit future expiration date in ISO 8601 / RFC 3339 format
