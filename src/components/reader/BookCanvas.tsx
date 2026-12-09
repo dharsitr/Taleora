@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight, CheckCircle2, BookOpen } from "lucide-react";
 import { ChapterRow, HighlightColor, HighlightRow, ReaderSettings } from "@/types/books";
 import { HIGHLIGHT_COLORS, parseParagraphHighlights } from "@/lib/books/highlights";
-import { BookPage } from "./usePagePaginator";
+import { BookPage, parseImageMarker, parseOriginalPageMarker } from "./usePagePaginator";
 import { cn } from "@/lib/utils";
 import { useWebGLSupport } from "./3d/useWebGLSupport";
 
@@ -193,6 +193,52 @@ export function SingleBookPageContent({
             }}
           >
             {pageData?.chunks.map((chunk, cIdx) => {
+              const origMarker = parseOriginalPageMarker(chunk.text);
+              if (origMarker) {
+                return (
+                  <figure
+                    key={cIdx}
+                    id={`p-${chunk.paragraphIndex}`}
+                    data-paragraph-index={chunk.paragraphIndex}
+                    className="relative flex flex-col items-center justify-center my-1 select-none"
+                  >
+                    <img
+                      src={origMarker.url}
+                      alt={`Original manuscript page ${origMarker.pageNumber}`}
+                      loading="eager"
+                      className="w-full max-h-[68vh] object-contain rounded-lg border border-current/10 shadow-sm bg-white"
+                    />
+                    <figcaption className="mt-1.5 text-[11px] opacity-60 font-serif">
+                      Original Page {origMarker.pageNumber}
+                    </figcaption>
+                  </figure>
+                );
+              }
+
+              const imgMarker = parseImageMarker(chunk.text);
+              if (imgMarker) {
+                return (
+                  <figure
+                    key={cIdx}
+                    id={`p-${chunk.paragraphIndex}`}
+                    data-paragraph-index={chunk.paragraphIndex}
+                    className="my-2 flex flex-col items-center gap-1.5 select-none"
+                  >
+                    <img
+                      src={imgMarker.url}
+                      alt={imgMarker.caption || "Manuscript illustration"}
+                      loading="lazy"
+                      className="max-h-64 w-auto object-contain rounded-lg border border-current/10 shadow-sm"
+                    />
+                    {imgMarker.caption && (
+                      <figcaption className="text-xs italic opacity-70 text-center">
+                        {imgMarker.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                );
+              }
+
               const pHighlights = highlights.filter(
                 (h) => h.paragraph_index === chunk.paragraphIndex
               );

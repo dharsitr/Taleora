@@ -22,6 +22,10 @@ interface IngestPayload {
   coverAccent?: string | null;
   genreIds?: string[];
   status?: "published" | "draft";
+  mode?: "reflowable" | "original_layout";
+  sourceHash?: string | null;
+  privateFilePath?: string | null;
+  sourceFormat?: string | null;
   chapters: IngestChapterInput[];
 }
 
@@ -128,6 +132,13 @@ export async function POST(req: NextRequest) {
       0
     );
 
+    const effectiveStatus = body.status === "published" ? "published" : "draft";
+    const publishedAt = effectiveStatus === "published" ? new Date().toISOString() : null;
+    const bookTags: string[] = [];
+    if (body.mode) bookTags.push(`mode:${body.mode}`);
+    if (body.sourceHash) bookTags.push(`hash:${body.sourceHash.slice(0, 24)}`);
+    if (body.sourceFormat) bookTags.push(`format:${body.sourceFormat}`);
+
     const { data: book, error: bookErr } = await supabase
       .from("books")
       .insert({
@@ -137,17 +148,19 @@ export async function POST(req: NextRequest) {
         subtitle: body.subtitle?.trim() || null,
         description: body.description?.trim() || null,
         slug: uniqueSlug,
-        status: body.status || "published",
+        status: effectiveStatus,
         cover_image_url: coverImageUrl,
         cover_gradient:
           body.coverGradient || "from-amber-700 via-stone-800 to-zinc-950",
         cover_accent: body.coverAccent || "#E28743",
+        file_path: body.privateFilePath || null,
+        tags: bookTags.length > 0 ? bookTags : null,
         total_chapters: totalChapters,
         estimated_read_time_minutes: totalReadMinutes,
         release_schedule: "immediate",
-        published_at: new Date().toISOString(),
+        published_at: publishedAt,
       })
-      .select("id, slug, title")
+      .select("id, slug, title, status")
       .single();
 
     if (bookErr || !book) {
@@ -174,8 +187,8 @@ export async function POST(req: NextRequest) {
       word_count: ch.wordCount || ch.content.split(/\s+/).filter(Boolean).length,
       estimated_read_minutes:
         ch.estimatedReadMinutes || Math.max(1, Math.ceil(ch.content.split(/\s+/).length / 220)),
-      status: "published",
-      published_at: new Date().toISOString(),
+      status: effectiveStatus,
+      published_at: publishedAt,
     }));
 
     // Insert in batches of 25 to respect payload sizes
@@ -191,11 +204,15 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
-      message: `Story "${book.title}" imported successfully with ${totalChapters} chapters!`,
+      message:
+        effectiveStatus === "draft"
+          ? `Manuscript "${book.title}" saved as draft with ${totalChapters} chapters.`
+          : `Story "${book.title}" published with ${totalChapters} chapters!`,
       book: {
         id: book.id,
         slug: book.slug,
         title: book.title,
+        status: book.status,
         totalChapters,
       },
     });

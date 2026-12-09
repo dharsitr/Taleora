@@ -1,8 +1,77 @@
 "use client";
 
 import * as THREE from "three";
-import { BookPage } from "../usePagePaginator";
+import {
+  BookPage,
+  parseImageMarker,
+  parseOriginalPageMarker,
+} from "../usePagePaginator";
 import { ReaderSettings, HighlightRow, HighlightColor } from "@/types/books";
+
+const pageImageCache = new Map<string, HTMLImageElement>();
+
+function loadCachedPageImage(
+  url: string,
+  onLoaded?: (img: HTMLImageElement) => void
+): HTMLImageElement | null {
+  const existing = pageImageCache.get(url);
+  if (existing && existing.complete && existing.naturalWidth > 0) {
+    return existing;
+  }
+  if (typeof Image === "undefined") return null;
+
+  if (!existing) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    pageImageCache.set(url, img);
+    if (onLoaded) {
+      img.addEventListener("load", () => {
+        if (img.naturalWidth > 0) onLoaded(img);
+      });
+    }
+    img.src = url;
+    return null;
+  }
+
+  if (onLoaded) {
+    existing.addEventListener("load", () => {
+      if (existing.naturalWidth > 0) onLoaded(existing);
+    });
+  }
+  return null;
+}
+
+function drawAspectFitImage(
+  g: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number
+) {
+  const scale = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight);
+  const drawW = img.naturalWidth * scale;
+  const drawH = img.naturalHeight * scale;
+  const drawX = boxX + (boxW - drawW) / 2;
+  const drawY = boxY + (boxH - drawH) / 2;
+  g.drawImage(img, drawX, drawY, drawW, drawH);
+}
+
+/**
+ * Preloads images from adjacent pages so 3D page turns are instantaneous.
+ */
+export function preloadAdjacentPageImages(pages: BookPage[], currentIndex: number): void {
+  for (let offset = -2; offset <= 3; offset++) {
+    const p = pages[currentIndex + offset];
+    if (!p) continue;
+    for (const chunk of p.chunks) {
+      const orig = parseOriginalPageMarker(chunk.text);
+      if (orig) loadCachedPageImage(orig.url);
+      const emb = parseImageMarker(chunk.text);
+      if (emb) loadCachedPageImage(emb.url);
+    }
+  }
+}
 
 export interface PageRenderContext {
   pageData: BookPage | null;
@@ -212,9 +281,76 @@ export function createPageCanvasTexture(ctx: PageRenderContext): THREE.CanvasTex
   const footerSeparatorY = height - paddingBottom - 26;
   const maxContentY = footerSeparatorY - 20; // safety ceiling to keep text cleanly above footer
 
+  const pendingTextureDraws: Array<(tex: THREE.CanvasTexture) => void> = [];
+
   if (pageData && pageData.chunks.length > 0) {
     for (const chunk of pageData.chunks) {
       if (cursorY + lineHeight > maxContentY) break;
+
+      const origMarker = parseOriginalPageMarker(chunk.text);
+      if (origMarker) {
+        const boxX = marginLeft;
+        const boxY = paddingTop + 44;
+        const boxW = width - marginLeft - marginRight;
+        const boxH = maxContentY - boxY;
+
+        const cached = loadCachedPageImage(origMarker.url);
+        if (cached) {
+          drawAspectFitImage(g, cached, boxX, boxY, boxW, boxH);
+        } else {
+          g.save();
+          g.strokeStyle = borderColor;
+          g.strokeRect(boxX + 12, boxY + 12, boxW - 24, boxH - 24);
+          g.fillStyle = mutedColor;
+          g.font = `italic 24px ${fontFamily}`;
+          g.textAlign = "center";
+          g.fillText(`Rendering original page ${origMarker.pageNumber}…`, width / 2, boxY + boxH / 2);
+          g.restore();
+
+          pendingTextureDraws.push((tex) => {
+            loadCachedPageImage(origMarker.url, (img) => {
+              g.fillStyle = bgColor;
+              g.fillRect(boxX, boxY, boxW, boxH);
+              drawAspectFitImage(g, img, boxX, boxY, boxW, boxH);
+              tex.needsUpdate = true;
+            });
+          });
+        }
+        cursorY = maxContentY;
+        break;
+      }
+
+      const imgMarker = parseImageMarker(chunk.text);
+      if (imgMarker) {
+        const boxX = marginLeft;
+        const boxY = cursorY + 8;
+        const boxW = width - marginLeft - marginRight;
+        const boxH = Math.min(380, maxContentY - boxY - 36);
+        if (boxH > 80) {
+          const cached = loadCachedPageImage(imgMarker.url);
+          if (cached) {
+            drawAspectFitImage(g, cached, boxX, boxY, boxW, boxH);
+          } else {
+            pendingTextureDraws.push((tex) => {
+              loadCachedPageImage(imgMarker.url, (img) => {
+                drawAspectFitImage(g, img, boxX, boxY, boxW, boxH);
+                tex.needsUpdate = true;
+              });
+            });
+          }
+          cursorY = boxY + boxH + 16;
+          if (imgMarker.caption && cursorY + 24 < maxContentY) {
+            g.save();
+            g.fillStyle = mutedColor;
+            g.font = `italic 20px ${fontFamily}`;
+            g.textAlign = "center";
+            g.fillText(imgMarker.caption.slice(0, 72), width / 2, cursorY);
+            g.restore();
+            cursorY += 32;
+          }
+        }
+        continue;
+      }
 
       const pHighlights = highlights.filter((h) => h.paragraph_index === chunk.paragraphIndex);
 
@@ -348,6 +484,10 @@ export function createPageCanvasTexture(ctx: PageRenderContext): THREE.CanvasTex
   texture.magFilter = THREE.LinearFilter;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
+
+  for (const runDraw of pendingTextureDraws) {
+    runDraw(texture);
+  }
 
   return texture;
 }

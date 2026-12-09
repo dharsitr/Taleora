@@ -19,6 +19,32 @@ export interface BookPage {
   endParagraphIndex: number;
 }
 
+export function parseOriginalPageMarker(
+  text: string
+): { url: string; pageNumber: number } | null {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("[[ORIGINAL_PAGE:") || !trimmed.endsWith("]]")) return null;
+  const inner = trimmed.slice("[[ORIGINAL_PAGE:".length, -2);
+  const sep = inner.lastIndexOf("|");
+  if (sep === -1) return { url: inner, pageNumber: 1 };
+  const url = inner.slice(0, sep).trim();
+  const pageNumber = Number(inner.slice(sep + 1).trim()) || 1;
+  return url ? { url, pageNumber } : null;
+}
+
+export function parseImageMarker(
+  text: string
+): { url: string; caption: string } | null {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("[[IMAGE:") || !trimmed.endsWith("]]")) return null;
+  const inner = trimmed.slice("[[IMAGE:".length, -2);
+  const sep = inner.indexOf("|");
+  if (sep === -1) return { url: inner.trim(), caption: "" };
+  const url = inner.slice(0, sep).trim();
+  const caption = inner.slice(sep + 1).trim();
+  return url ? { url, caption } : null;
+}
+
 interface UsePagePaginatorOptions {
   content: string;
   settings: ReaderSettings;
@@ -179,14 +205,41 @@ export function usePagePaginator({
 
       for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
         const text = paragraphs[pIdx];
-        const isChapterOpening = pIdx === 0 && pageNum === 1;
 
-        // Measure entire paragraph
-        measureSandbox.innerText = text;
-        let pHeight = measureSandbox.getBoundingClientRect().height;
-        if (isChapterOpening) {
-          // Drop cap on first page has extra decorative breathing room
-          pHeight += settings.fontSize * 1.2;
+        // Original Layout pages always occupy one dedicated page each
+        if (parseOriginalPageMarker(text)) {
+          finishCurrentPage();
+          calculatedPages.push({
+            pageNumber: pageNum,
+            chunks: [
+              {
+                paragraphIndex: pIdx,
+                text,
+                isDropCap: false,
+                startCharOffset: 0,
+              },
+            ],
+            startParagraphIndex: pIdx,
+            endParagraphIndex: pIdx,
+          });
+          pageNum++;
+          continue;
+        }
+
+        const isEmbeddedImage = Boolean(parseImageMarker(text));
+        const isChapterOpening = pIdx === 0 && pageNum === 1 && !isEmbeddedImage;
+
+        // Measure entire paragraph (or reserve vertical box for embedded illustrations)
+        let pHeight = 0;
+        if (isEmbeddedImage) {
+          pHeight = Math.min(260, Math.round(availableHeight * 0.55));
+        } else {
+          measureSandbox.innerText = text;
+          pHeight = measureSandbox.getBoundingClientRect().height;
+          if (isChapterOpening) {
+            // Drop cap on first page has extra decorative breathing room
+            pHeight += settings.fontSize * 1.2;
+          }
         }
 
         const addedMargin = currentChunks.length > 0 ? paragraphSpacing : 0;

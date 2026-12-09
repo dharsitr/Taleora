@@ -4,6 +4,7 @@ import * as React from "react";
 import * as THREE from "three";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { BookScene3D } from "./BookScene3D";
+import { preloadAdjacentPageImages } from "./pageTexture";
 import { BookPage } from "../usePagePaginator";
 import { ChapterRow, HighlightRow, ReaderSettings } from "@/types/books";
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
@@ -119,6 +120,10 @@ export function BookCanvas3D({
     window.addEventListener("resize", updateSize);
     return () => window.removeEventListener("resize", updateSize);
   }, []);
+
+  React.useEffect(() => {
+    preloadAdjacentPageImages(pages, Math.max(0, pageNumber - 1));
+  }, [pages, pageNumber]);
 
   const isMobileLayout = viewport.width < 768 || viewport.aspect < 1.15;
 

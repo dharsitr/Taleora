@@ -23,7 +23,7 @@ import {
   TrendingUp,
   Upload,
 } from "lucide-react";
-import { EpubIngestModal } from "@/components/studio/EpubIngestModal";
+import { ManuscriptImportModal } from "@/components/studio/ManuscriptImportModal";
 import { useAuth } from "@/lib/auth/use-auth";
 import {
   getAuthorStats,
@@ -199,7 +199,7 @@ export default function AuthorStudioPage() {
             className="h-10 px-4 rounded-full border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 dark:text-amber-400 font-semibold gap-2 cursor-pointer transition-all shadow-xs"
           >
             <Upload className="w-4 h-4 text-amber-500" />
-            <span className="text-xs">Import EPUB / MD</span>
+            <span className="text-xs">Import Manuscript</span>
           </Button>
 
           <Link href="/studio/profile">
@@ -678,7 +678,7 @@ export default function AuthorStudioPage() {
         </div>
       )}
 
-      <EpubIngestModal
+      <ManuscriptImportModal
         isOpen={ingestModalOpen}
         onClose={() => setIngestModalOpen(false)}
         onSuccess={() => {
