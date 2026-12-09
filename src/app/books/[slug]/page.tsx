@@ -114,9 +114,9 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
       </nav>
 
       {/* Cinematic Book Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-10 lg:p-12 shadow-2xl">
+      <section className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-10 lg:p-12 shadow-2xl">
         {/* Warm Ambient Backdrop Halos */}
-        <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] bg-[#E28743]/15 rounded-full blur-[130px] pointer-events-none -z-10" />
+        <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] bg-[#4FD1C5]/15 rounded-full blur-[130px] pointer-events-none -z-10" />
         <div className="absolute -top-16 -right-16 w-80 h-80 bg-amber-500/10 rounded-full blur-[100px] pointer-events-none -z-10" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -184,7 +184,7 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
                     <>
                       {/* Ornate Gold Foil Filigree Borders */}
                       <div className="absolute inset-3 border border-amber-400/40 rounded-lg pointer-events-none" />
-                      <div className="absolute inset-4 border border-amber-500/20 rounded-md pointer-events-none" />
+                      <div className="absolute inset-4 border border-teal-400/20 rounded-md pointer-events-none" />
 
                       {/* Corner Ornaments */}
                       <div className="absolute top-4 left-4 w-3.5 h-3.5 border-t-2 border-l-2 border-amber-400/60" />
@@ -359,7 +359,7 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
 
       {/* Episodic Chapter Release Timeline matching Concept Mockup */}
       {chapters.length > 0 && (
-        <section className="rounded-3xl border border-amber-500/20 bg-card/70 backdrop-blur-xl p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+        <section className="rounded-3xl border border-teal-400/20 bg-card/70 backdrop-blur-xl p-6 sm:p-8 shadow-sm flex flex-col gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2 text-amber-500 text-[11px] font-semibold uppercase tracking-widest">

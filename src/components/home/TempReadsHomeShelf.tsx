@@ -37,10 +37,10 @@ export function TempReadsHomeShelf() {
   };
 
   return (
-    <section className="rounded-3xl border border-amber-500/20 bg-card/80 backdrop-blur-md p-5 sm:p-7 space-y-5 shadow-lg">
+    <section className="rounded-3xl border border-teal-400/25 bg-card/85 backdrop-blur-md p-5 sm:p-7 space-y-5 shadow-lg">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
             <Clock className="w-3.5 h-3.5" />
             <span>30-Day Personal Book Reader</span>
           </div>
@@ -54,7 +54,7 @@ export function TempReadsHomeShelf() {
 
         <Button
           onClick={() => setUploadOpen(true)}
-          className="h-11 px-5 rounded-full bg-gradient-to-r from-[#D97736] via-[#E28743] to-[#C86628] hover:brightness-110 text-zinc-950 font-semibold gap-2 shadow-md cursor-pointer shrink-0"
+          className="h-11 px-5 rounded-full bg-gradient-to-r from-[#38B2AC] via-[#4FD1C5] to-[#2C7A7B] hover:brightness-110 text-[#08141A] font-semibold gap-2 shadow-md cursor-pointer shrink-0"
         >
           <Upload className="w-4 h-4" />
           <span>Upload Book (Any Format)</span>
@@ -81,7 +81,7 @@ export function TempReadsHomeShelf() {
                   <div className="flex items-center justify-between gap-2">
                     <Badge
                       variant="warm"
-                      className="text-[10px] uppercase tracking-wider bg-amber-500/15 text-amber-400 border-amber-500/30"
+                      className="text-[10px] uppercase tracking-wider bg-teal-500/15 text-[#4FD1C5] border-teal-400/30"
                     >
                       <FileText className="w-3 h-3 mr-1" />
                       {(tb.source_format || "BOOK").toUpperCase()} · {daysLeft}d left
@@ -107,7 +107,7 @@ export function TempReadsHomeShelf() {
                 <Link href={`/read/${tb.slug}`}>
                   <Button
                     size="sm"
-                    className="w-full rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 gap-1.5 font-semibold cursor-pointer"
+                    className="w-full rounded-full bg-teal-500/15 hover:bg-teal-500/25 text-primary border border-teal-400/30 gap-1.5 font-semibold cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Read in 3D Book</span>

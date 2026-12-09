@@ -127,8 +127,8 @@ export function ReadingDashboard() {
   return (
     <div className="flex flex-col gap-8 pb-16 max-w-6xl mx-auto w-full">
       {/* Top Header & Page Title with Nocturnal Obsidian Lighting */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-8 shadow-2xl">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#E28743]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-8 shadow-2xl">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#4FD1C5]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
@@ -139,7 +139,7 @@ export function ReadingDashboard() {
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-zinc-50">
               Reading Goals &amp;{" "}
-              <span className="bg-gradient-to-r from-amber-200 via-[#E28743] to-amber-200 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-teal-200 via-[#4FD1C5] to-cyan-200 bg-clip-text text-transparent">
                 Analytics
               </span>
             </h1>

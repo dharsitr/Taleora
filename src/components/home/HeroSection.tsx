@@ -77,11 +77,11 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
     <section
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-500/20 dark:border-white/10 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-10 lg:p-14 shadow-2xl transition-all"
+      className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-teal-400/20 dark:border-teal-400/15 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-10 lg:p-14 shadow-2xl transition-all"
     >
-      {/* Nocturnal Candlelight Ambient Backdrops */}
-      <div className="absolute -top-24 right-0 w-[520px] h-[520px] bg-[#E28743]/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute -bottom-32 -left-20 w-[420px] h-[420px] bg-amber-600/10 rounded-full blur-[130px] pointer-events-none" />
+      {/* Coastal Slate & Seafoam Ambient Backdrops */}
+      <div className="absolute -top-24 right-0 w-[520px] h-[520px] bg-[#4FD1C5]/15 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute -bottom-32 -left-20 w-[420px] h-[420px] bg-teal-600/12 rounded-full blur-[130px] pointer-events-none" />
       <div
         className="absolute inset-0 opacity-[0.03] pointer-events-none"
         style={{
@@ -101,7 +101,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
 
           <h1 className="font-serif text-3xl xs:text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-zinc-50 leading-[1.12]">
             Stories crafted for{" "}
-            <span className="bg-gradient-to-r from-amber-200 via-[#E28743] to-amber-200 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-teal-200 via-[#4FD1C5] to-cyan-200 bg-clip-text text-transparent">
               unhurried nights.
             </span>
           </h1>
@@ -116,7 +116,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
             <Link href={primaryHref} className="w-full sm:w-auto">
               <Button
                 size="lg"
-                className="w-full sm:w-auto h-12 px-7 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#D97736] via-[#E28743] to-[#C86628] hover:brightness-110 text-zinc-950 shadow-xl shadow-amber-900/30 border border-amber-300/40 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 group"
+                className="w-full sm:w-auto h-12 px-7 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#38B2AC] via-[#4FD1C5] to-[#2C7A7B] hover:brightness-110 text-[#08141A] shadow-xl shadow-teal-950/40 border border-teal-300/40 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 group"
               >
                 <span>{primaryLabel}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -128,9 +128,9 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
               variant="outline"
               size="lg"
               onClick={() => setTempUploadOpen(true)}
-              className="w-full sm:w-auto h-12 px-6 rounded-xl text-sm font-medium border-amber-400/30 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 hover:border-amber-400/50 hover:text-white backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto h-12 px-6 rounded-xl text-sm font-medium border-teal-400/35 bg-teal-500/10 text-teal-200 hover:bg-teal-500/20 hover:border-teal-400/60 hover:text-white backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
             >
-              <Upload className="w-4 h-4 text-amber-400" />
+              <Upload className="w-4 h-4 text-[#4FD1C5]" />
               <span>Upload Book (30d)</span>
             </Button>
 
@@ -157,7 +157,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
         <div className="lg:col-span-5 flex flex-col items-center justify-center relative min-h-[360px] sm:min-h-[430px] pt-2 lg:pt-0">
           {/* Warm Amber Rim Backlight */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-64 h-64 sm:w-80 sm:h-80 bg-gradient-to-tr from-[#E28743]/30 via-amber-500/15 to-transparent rounded-full blur-[85px]" />
+            <div className="w-64 h-64 sm:w-80 sm:h-80 bg-gradient-to-tr from-[#4FD1C5]/30 via-teal-500/15 to-transparent rounded-full blur-[85px]" />
           </div>
 
           {/* 3D Tilted Hardcover Book Showcase */}
@@ -175,7 +175,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
             >
               {/* Crimson Satin Bookmark Ribbon */}
               <div className="absolute -top-3 right-7 w-4 h-12 crimson-satin-ribbon z-40 shadow-xl pointer-events-none rounded-t-xs">
-                <div className="absolute bottom-0 left-0 right-0 h-2.5 [clip-path:polygon(0_100%,50%_0,100%_100%)] bg-[#0A0B0F]" />
+                <div className="absolute bottom-0 left-0 right-0 h-2.5 [clip-path:polygon(0_100%,50%_0,100%_100%)] bg-[#08141A]" />
               </div>
 
               {/* Spine Crease */}
@@ -267,7 +267,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
                   cy="22"
                   r={ringRadius}
                   fill="none"
-                  stroke="#E28743"
+                  stroke="#4FD1C5"
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
@@ -304,7 +304,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
 
               <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#E28743] to-amber-400 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#4FD1C5] to-teal-300 transition-all duration-500"
                   style={{
                     width: `${
                       isLoggedIn && currentRead ? Math.max(displayPercentage, 4) : ringPercent

@@ -3,39 +3,39 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #faf8f5;
-  --foreground: #1e1b18;
+  --background: #f4f9fa;
+  --foreground: #0d2029;
   --card: #ffffff;
-  --card-foreground: #1e1b18;
-  --primary: #c25923;
+  --card-foreground: #0d2029;
+  --primary: #0d9488;
   --primary-foreground: #ffffff;
-  --secondary: #f0eae1;
-  --secondary-foreground: #2d2621;
-  --muted: #f4efe8;
-  --muted-foreground: #766f66;
-  --accent: #d97706;
+  --secondary: #e6f2f4;
+  --secondary-foreground: #143340;
+  --muted: #ebf5f7;
+  --muted-foreground: #4e727d;
+  --accent: #14b8a6;
   --accent-foreground: #ffffff;
-  --border: #e6ded3;
-  --ring: #c25923;
+  --border: #cfe3e8;
+  --ring: #0d9488;
   --radius: 0.75rem;
   --font-serif-literary: "Newsreader", "Georgia", "Merriweather", serif;
 }
 
 .dark {
-  --background: #0a0b0f;
-  --foreground: #f4f1ea;
-  --card: #12151e;
-  --card-foreground: #f4f1ea;
-  --primary: #e28743;
-  --primary-foreground: #0a0b0f;
-  --secondary: #191d28;
-  --secondary-foreground: #e6e0d4;
-  --muted: #171b25;
-  --muted-foreground: #9b968d;
-  --accent: #f59e0b;
-  --accent-foreground: #0a0b0f;
-  --border: #232838;
-  --ring: #e28743;
+  --background: #08141a;
+  --foreground: #f0f7f9;
+  --card: #10242d;
+  --card-foreground: #f0f7f9;
+  --primary: #4fd1c5;
+  --primary-foreground: #08141a;
+  --secondary: #152e39;
+  --secondary-foreground: #d7ecf0;
+  --muted: #122832;
+  --muted-foreground: #8db2bd;
+  --accent: #38b2ac;
+  --accent-foreground: #08141a;
+  --border: #1c3a47;
+  --ring: #4fd1c5;
 }
 
 @theme {

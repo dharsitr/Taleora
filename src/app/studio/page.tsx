@@ -167,8 +167,8 @@ export default function AuthorStudioPage() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-80 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
 
       {/* Studio Header (Nocturnal Obsidian Creative Sanctum) */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-8 shadow-2xl flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="absolute -top-20 right-0 w-96 h-96 bg-[#E28743]/15 rounded-full blur-[120px] pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-8 shadow-2xl flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="absolute -top-20 right-0 w-96 h-96 bg-[#4FD1C5]/15 rounded-full blur-[120px] pointer-events-none" />
         <div className="relative z-10 flex flex-col gap-2 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 w-fit text-amber-300 text-[11px] font-semibold uppercase tracking-widest">
             <Feather className="w-3.5 h-3.5 text-amber-400" />
@@ -178,7 +178,7 @@ export default function AuthorStudioPage() {
             {author ? (
               <>
                 Welcome back,{" "}
-                <span className="bg-gradient-to-r from-amber-200 via-[#E28743] to-amber-200 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-teal-200 via-[#4FD1C5] to-cyan-200 bg-clip-text text-transparent">
                   {author.name}
                 </span>
               </>
@@ -226,7 +226,7 @@ export default function AuthorStudioPage() {
 
       {/* Author Profile Quick Capsule Banner */}
       {author && (
-        <div className="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-card/60 backdrop-blur-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="relative overflow-hidden rounded-2xl border border-teal-400/20 bg-card/60 backdrop-blur-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="absolute top-0 right-0 w-64 h-full bg-radial from-amber-500/10 to-transparent pointer-events-none" />
 
           <div className="flex items-center gap-4 relative z-10">
@@ -238,7 +238,7 @@ export default function AuthorStudioPage() {
                 <span className="font-serif font-bold text-lg text-foreground">
                   {author.name}
                 </span>
-                <span className="text-xs text-amber-500/90 font-mono font-medium px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20">
+                <span className="text-xs text-amber-500/90 font-mono font-medium px-2 py-0.5 rounded-md bg-amber-500/10 border border-teal-400/20">
                   @{author.slug}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
@@ -283,7 +283,7 @@ export default function AuthorStudioPage() {
             <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
               Total Novellas
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-teal-400/20 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
@@ -341,7 +341,7 @@ export default function AuthorStudioPage() {
             <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
               Total Words Penned
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-teal-400/20 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
               <FileText className="w-4 h-4" />
             </div>
           </div>
@@ -451,7 +451,7 @@ export default function AuthorStudioPage() {
       {/* Empty State */}
       {!isLoading && filteredStories.length === 0 && (
         <div className="text-center py-20 px-6 rounded-3xl border border-dashed border-amber-500/30 bg-card/40 backdrop-blur-md flex flex-col items-center gap-5 max-w-lg mx-auto">
-          <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shadow-inner">
+          <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-teal-400/20 flex items-center justify-center text-amber-500 shadow-inner">
             <Feather className="w-10 h-10" />
           </div>
           <div className="flex flex-col gap-1.5">

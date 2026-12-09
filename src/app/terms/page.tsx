@@ -61,8 +61,8 @@ export default function TermsPage() {
       </div>
 
       {/* Nocturnal Obsidian Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-10 shadow-2xl">
-        <div className="absolute -top-20 right-0 w-96 h-96 bg-[#E28743]/15 rounded-full blur-[120px] pointer-events-none" />
+      <section className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-10 shadow-2xl">
+        <div className="absolute -top-20 right-0 w-96 h-96 bg-[#4FD1C5]/15 rounded-full blur-[120px] pointer-events-none" />
         <div className="relative z-10 flex flex-col gap-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-mono uppercase tracking-widest w-fit">
             <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
@@ -70,7 +70,7 @@ export default function TermsPage() {
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-zinc-50">
             Terms &amp;{" "}
-            <span className="bg-gradient-to-r from-amber-200 via-[#E28743] to-amber-200 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-teal-200 via-[#4FD1C5] to-cyan-200 bg-clip-text text-transparent">
               Conditions
             </span>
           </h1>

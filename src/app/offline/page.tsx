@@ -56,8 +56,8 @@ export default function OfflineFallbackPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 sm:py-16 flex flex-col gap-10">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-8 sm:p-10 shadow-2xl text-center flex flex-col items-center gap-4">
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-80 bg-[#E28743]/15 rounded-full blur-[110px] pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-8 sm:p-10 shadow-2xl text-center flex flex-col items-center gap-4">
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-80 bg-[#4FD1C5]/15 rounded-full blur-[110px] pointer-events-none" />
         <div className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
           <WifiOff className="w-8 h-8 sm:w-10 sm:h-10" />
         </div>
@@ -71,7 +71,7 @@ export default function OfflineFallbackPage() {
 
         <h1 className="relative z-10 font-serif text-3xl sm:text-4xl font-bold tracking-tight text-zinc-50">
           Quiet In The{" "}
-          <span className="bg-gradient-to-r from-amber-200 via-[#E28743] to-amber-200 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-teal-200 via-[#4FD1C5] to-cyan-200 bg-clip-text text-transparent">
             Library
           </span>
         </h1>

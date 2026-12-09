@@ -36,9 +36,9 @@ export function DiscoverHero({
   onGenreChange,
 }: DiscoverHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-10 shadow-2xl">
+    <div className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-10 shadow-2xl">
       {/* Warm Ambient Backdrop Halos */}
-      <div className="absolute -top-16 right-1/4 w-[450px] h-[450px] bg-[#E28743]/15 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute -top-16 right-1/4 w-[450px] h-[450px] bg-[#4FD1C5]/15 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-0 left-10 -mb-16 w-80 h-80 bg-amber-600/10 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="relative z-10 max-w-4xl flex flex-col gap-6">
@@ -52,7 +52,7 @@ export function DiscoverHero({
         <div className="flex flex-col gap-2.5">
           <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-zinc-50 leading-[1.12]">
             Discover Your Next{" "}
-            <span className="bg-gradient-to-r from-amber-200 via-[#E28743] to-amber-200 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-teal-200 via-[#4FD1C5] to-cyan-200 bg-clip-text text-transparent">
               Obsession
             </span>
           </h1>

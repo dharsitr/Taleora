@@ -162,7 +162,7 @@ export default function LibraryPage() {
       {/* Top Header: Greeting & Gamified Reading Streaks */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/60 pb-8">
         <div className="flex flex-col gap-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 w-fit text-amber-500 text-[11px] font-semibold uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-teal-400/20 w-fit text-amber-500 text-[11px] font-semibold uppercase tracking-widest">
             <Library className="w-3.5 h-3.5" />
             <span>Literary Sanctuary • Personal Library</span>
           </div>
@@ -256,9 +256,9 @@ export default function LibraryPage() {
 
       {/* "Currently Reading" Hero Spotlight Card */}
       {activeContinueItem && (
-        <section className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-[#0A0B0F] text-zinc-100 p-6 sm:p-8 shadow-2xl">
+        <section className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-[#08141A] text-[#F0F7F9] p-6 sm:p-8 shadow-2xl">
           {/* Ambient Warm Golden Orb */}
-          <div className="absolute top-1/2 -left-10 -translate-y-1/2 w-80 h-80 bg-[#E28743]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 -left-10 -translate-y-1/2 w-80 h-80 bg-[#4FD1C5]/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
@@ -543,7 +543,7 @@ export default function LibraryPage() {
             </div>
           ) : (
             <div className="text-center py-20 px-6 rounded-3xl border border-dashed border-amber-500/30 bg-card/40 backdrop-blur-md flex flex-col items-center gap-5 max-w-lg mx-auto">
-              <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shadow-inner">
+              <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-teal-400/20 flex items-center justify-center text-amber-500 shadow-inner">
                 <HardDrive className="w-10 h-10" />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -571,7 +571,7 @@ export default function LibraryPage() {
       {/* Empty State: Zero Library Items */}
       {!loading && activeTab !== "downloaded" && libraryItems.length === 0 && (
         <div className="text-center py-20 px-6 rounded-3xl border border-dashed border-amber-500/30 bg-card/40 backdrop-blur-md flex flex-col items-center gap-5 max-w-lg mx-auto">
-          <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shadow-inner">
+          <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-teal-400/20 flex items-center justify-center text-amber-500 shadow-inner">
             <BookMarked className="w-10 h-10" />
           </div>
           <div className="flex flex-col gap-1.5">
