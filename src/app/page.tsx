@@ -1,5 +1,6 @@
 import * as React from "react";
 import { HeroSection } from "@/components/home/HeroSection";
+import { TempReadsHomeShelf } from "@/components/home/TempReadsHomeShelf";
 import { ContinueReadingCard } from "@/components/home/ContinueReadingCard";
 import { CuratedShelves } from "@/components/home/CuratedShelves";
 import { BentoShowcase } from "@/components/home/BentoShowcase";
@@ -60,6 +61,8 @@ export default async function Home() {
   return (
     <div className="flex flex-col gap-12 sm:gap-16">
       <HeroSection featuredBook={featuredBook} userStats={userStats} />
+
+      <TempReadsHomeShelf />
 
       <React.Suspense fallback={null}>
         <UserContinueReading />

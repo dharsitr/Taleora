@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, ArrowRight, BookOpen, Flame, Feather } from "lucide-react";
+import { Sparkles, ArrowRight, BookOpen, Flame, Feather, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { TempBookUploadModal } from "@/components/library/TempBookUploadModal";
 import type { BookWithAuthorAndGenres } from "@/types/books";
 import type { UserHomeStats } from "@/types/stats";
 
@@ -28,6 +29,7 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
 
   // Interactive 3D gyroscopic cursor tracking tilt
   const [tilt, setTilt] = React.useState({ x: -14, y: 6 });
+  const [tempUploadOpen, setTempUploadOpen] = React.useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -121,6 +123,17 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
               </Button>
             </Link>
 
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setTempUploadOpen(true)}
+              className="w-full sm:w-auto h-12 px-6 rounded-xl text-sm font-medium border-amber-400/30 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 hover:border-amber-400/50 hover:text-white backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Upload className="w-4 h-4 text-amber-400" />
+              <span>Upload Book (30d)</span>
+            </Button>
+
             <Link href="/studio" className="w-full sm:w-auto">
               <Button
                 variant="outline"
@@ -132,6 +145,12 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
               </Button>
             </Link>
           </div>
+
+          <TempBookUploadModal
+            isOpen={tempUploadOpen}
+            onClose={() => setTempUploadOpen(false)}
+            onSuccess={() => {}}
+          />
         </div>
 
         {/* Right Column: Floating 3D Amber-Lit Hardcover & Glassmorphic Ritual/Progress Dock */}
