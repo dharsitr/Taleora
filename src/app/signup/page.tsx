@@ -26,10 +26,10 @@ function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
-  const targetNext = (!nextParam || nextParam === "/studio" || nextParam === "/library")
-    ? "/discover"
+  const targetNext = (!nextParam || nextParam === "/studio")
+    ? "/library"
     : nextParam;
-  const next = validateSafeRedirect(targetNext, "/discover");
+  const next = validateSafeRedirect(targetNext, "/library");
 
   const [fullName, setFullName] = React.useState("");
   const [username, setUsername] = React.useState("");

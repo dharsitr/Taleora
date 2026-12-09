@@ -32,9 +32,10 @@ export function ReaderClientContainer({
 
     const deviceIsOffline = typeof navigator !== "undefined" && !navigator.onLine;
     setIsDeviceOffline(deviceIsOffline);
+    const isLocalTempBook = bookSlug.startsWith("temp-");
 
-    // 1. If device is online, try fetching online data first
-    if (!deviceIsOffline) {
+    // 1. If device is online and this is a published Taleora book, try fetching online data first
+    if (!deviceIsOffline && !isLocalTempBook) {
       try {
         const onlineData = await getChapterReaderData(bookSlug, chapterSlug);
         if (onlineData) {

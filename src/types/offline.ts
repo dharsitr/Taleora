@@ -25,6 +25,10 @@ export interface OfflineBook {
   downloaded_at: string;
   size_bytes: number;
   status: "ready" | "downloading" | "error";
+  is_temporary?: boolean;
+  expires_at?: string | null;
+  source_format?: string | null;
+  reading_mode?: "reflowable" | "original_layout";
 }
 
 export interface OfflineChapter {

@@ -149,13 +149,13 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  // If already authenticated user visits login or signup, redirect to /discover or safe next
+  // If already authenticated user visits login or signup, redirect to /library or safe next
   if (user && isAuthRoute) {
     const nextParam = request.nextUrl.searchParams.get("next");
-    const targetNext = (!nextParam || nextParam === "/studio" || nextParam === "/library")
-      ? "/discover"
+    const targetNext = (!nextParam || nextParam === "/studio")
+      ? "/library"
       : nextParam;
-    const redirectUrl = validateSafeRedirect(targetNext, "/discover");
+    const redirectUrl = validateSafeRedirect(targetNext, "/library");
     const url = request.nextUrl.clone();
     url.pathname = redirectUrl;
     url.search = "";

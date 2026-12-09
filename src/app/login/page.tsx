@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { BookOpen, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, ArrowRight, Info } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
@@ -11,15 +11,13 @@ import { AuthVisualSide } from "@/components/auth/AuthVisualSide";
 import { validateSafeRedirect } from "@/lib/security/validation";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
-  // Default destination after login is Explore (/discover).
-  // Overrides default /library or accidental /studio guard redirects.
-  const targetNext = (!nextParam || nextParam === "/studio" || nextParam === "/library")
-    ? "/discover"
+  // Default destination after login is Library (/library).
+  const targetNext = (!nextParam || nextParam === "/studio")
+    ? "/library"
     : nextParam;
-  const next = validateSafeRedirect(targetNext, "/discover");
+  const next = validateSafeRedirect(targetNext, "/library");
   const errorParam = searchParams.get("error");
   const noticeParam = searchParams.get("notice");
 
@@ -33,6 +31,19 @@ function LoginForm() {
 
   const supabase = React.useMemo(() => createClient(), []);
 
+  // If already authenticated, redirect immediately to /library (or safe next)
+  React.useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active && data.user) {
+        window.location.assign(next);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [supabase, next]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -43,6 +54,7 @@ function LoginForm() {
     }
 
     setLoading(true);
+    let navigating = false;
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -56,14 +68,16 @@ function LoginForm() {
       }
 
       if (data.user) {
-        router.push(next);
-        router.refresh();
+        navigating = true;
+        window.location.assign(next);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An unexpected error occurred. Please try again.";
       setErrorMessage(msg);
     } finally {
-      setLoading(false);
+      if (!navigating) {
+        setLoading(false);
+      }
     }
   };
 

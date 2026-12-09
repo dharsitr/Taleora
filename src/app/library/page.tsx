@@ -20,7 +20,10 @@ import {
   Play,
   Bookmark,
   Check,
+  Upload,
 } from "lucide-react";
+import { TempBookUploadModal } from "@/components/library/TempBookUploadModal";
+import { deleteOfflineBook, getAllOfflineBooks } from "@/lib/offline/db";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getUserLibrary, removeFromLibrary } from "@/lib/books/queries";
 import { getUserLibraryCache } from "@/lib/books/cache";
@@ -30,7 +33,6 @@ import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 import { OfflineDownloadButton } from "@/components/offline/OfflineDownloadButton";
 import { OfflineStorageManager } from "@/components/offline/OfflineStorageManager";
-import { getAllOfflineBooks } from "@/lib/offline/db";
 import { OfflineBook } from "@/types/offline";
 import { useDailyReadingProgress } from "@/lib/stats/use-daily-reading-progress";
 
@@ -45,6 +47,22 @@ export default function LibraryPage() {
   >("all");
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
   const [storageManagerOpen, setStorageManagerOpen] = React.useState(false);
+  const [tempUploadOpen, setTempUploadOpen] = React.useState(false);
+  const [nowMs, setNowMs] = React.useState(() => Date.now());
+
+  const tempBooks = React.useMemo(
+    () => offlineBooks.filter((b) => Boolean(b.is_temporary)),
+    [offlineBooks]
+  );
+
+  const handleRemoveTempBook = async (bookId: string) => {
+    try {
+      await deleteOfflineBook(bookId);
+      await loadOffline();
+    } catch (err) {
+      console.error("Error deleting temporary book:", err);
+    }
+  };
 
   // Live daily progress stats
   const { minutesReadToday, dailyGoalMinutes, progressPercent } = useDailyReadingProgress();
@@ -53,6 +71,7 @@ export default function LibraryPage() {
     try {
       const b = await getAllOfflineBooks();
       setOfflineBooks(b);
+      setNowMs(Date.now());
     } catch (err) {
       console.warn("Could not load offline books in library:", err);
     }
@@ -211,6 +230,16 @@ export default function LibraryPage() {
               </span>
             </div>
           </div>
+
+          {/* Upload Temporary Book (30 Days) Button */}
+          <Button
+            size="sm"
+            onClick={() => setTempUploadOpen(true)}
+            className="h-10 px-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-400 gap-1.5 text-xs font-semibold cursor-pointer transition-all"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Upload Book (30d)</span>
+          </Button>
 
           {/* Storage Manager Button */}
           <Button
@@ -751,10 +780,89 @@ export default function LibraryPage() {
         </div>
       )}
 
+      {/* 30-Day Temporary Personal Reads Shelf */}
+      {tempBooks.length > 0 && activeTab !== "completed" && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-amber-400" />
+              <h2 className="font-serif text-lg font-bold text-foreground">
+                Temporary Books (30-Day Shelf)
+              </h2>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {tempBooks.length} personal {tempBooks.length === 1 ? "book" : "books"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {tempBooks.map((tb) => {
+              const daysLeft = tb.expires_at
+                ? Math.max(
+                    1,
+                    Math.ceil(
+                      (new Date(tb.expires_at).getTime() - nowMs) / (1000 * 60 * 60 * 24)
+                    )
+                  )
+                : 30;
+              return (
+                <div
+                  key={tb.id}
+                  className="rounded-3xl border border-amber-500/25 bg-card/85 backdrop-blur-md p-5 flex flex-col justify-between gap-4 hover:border-amber-500/50 transition-all"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge
+                        variant="warm"
+                        className="text-[10px] uppercase tracking-wider bg-amber-500/15 text-amber-400 border-amber-500/30"
+                      >
+                        {(tb.source_format || "BOOK").toUpperCase()} · {daysLeft}d left
+                      </Badge>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTempBook(tb.id)}
+                        title="Remove temporary book"
+                        className="p-1.5 rounded-full text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <h3 className="font-serif text-base font-bold text-foreground line-clamp-2">
+                      {tb.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {tb.total_chapters} {tb.total_chapters === 1 ? "chapter" : "chapters"} ·{" "}
+                      {tb.reading_mode === "original_layout" ? "Original PDF Layout" : "Reflowable"}
+                    </p>
+                  </div>
+
+                  <Link href={`/read/${tb.slug}`}>
+                    <Button
+                      size="sm"
+                      className="w-full rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 gap-1.5 font-semibold cursor-pointer"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>Read in 3D Book</span>
+                    </Button>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Offline Storage Manager Modal */}
       <OfflineStorageManager
         isOpen={storageManagerOpen}
         onClose={() => setStorageManagerOpen(false)}
+      />
+
+      {/* 30-Day Temporary Book Upload Modal */}
+      <TempBookUploadModal
+        isOpen={tempUploadOpen}
+        onClose={() => setTempUploadOpen(false)}
+        onSuccess={loadOffline}
       />
     </div>
   );

@@ -99,7 +99,7 @@ export async function isBookOffline(bookId: string): Promise<boolean> {
 }
 
 /**
- * Retrieve all offline downloaded books.
+ * Retrieve all active offline/temporary books (automatically pruning expired 30-day temporary books).
  */
 export async function getAllOfflineBooks(): Promise<OfflineBook[]> {
   try {
@@ -110,8 +110,28 @@ export async function getAllOfflineBooks(): Promise<OfflineBook[]> {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        const books = (request.result as OfflineBook[]) || [];
-        resolve(books.sort((a, b) => new Date(b.downloaded_at).getTime() - new Date(a.downloaded_at).getTime()));
+        const now = Date.now();
+        const all = (request.result as OfflineBook[]) || [];
+        const active: OfflineBook[] = [];
+        const expiredIds: string[] = [];
+
+        for (const b of all) {
+          if (b.is_temporary && b.expires_at && new Date(b.expires_at).getTime() <= now) {
+            expiredIds.push(b.id);
+          } else {
+            active.push(b);
+          }
+        }
+
+        if (expiredIds.length > 0) {
+          void Promise.all(expiredIds.map((id) => deleteOfflineBook(id).catch(() => {})));
+        }
+
+        resolve(
+          active.sort(
+            (a, b) => new Date(b.downloaded_at).getTime() - new Date(a.downloaded_at).getTime()
+          )
+        );
       };
       request.onerror = () => reject(request.error);
     });
@@ -199,11 +219,17 @@ export async function saveOfflineBook(
     description: book.description ? sanitizeText(book.description, 5000, { preserveNewlines: true }) : null,
   };
 
-  const sanitizedChapters: OfflineChapter[] = chapters.map((ch) => ({
-    ...ch,
-    title: sanitizeText(ch.title, 200),
-    content: sanitizeText(ch.content, 500000, { preserveNewlines: true }),
-  }));
+  const sanitizedChapters: OfflineChapter[] = chapters.map((ch) => {
+    const hasEmbeddedMedia =
+      ch.content.includes("[[ORIGINAL_PAGE:") || ch.content.includes("[[IMAGE:");
+    return {
+      ...ch,
+      title: sanitizeText(ch.title, 200),
+      content: sanitizeText(ch.content, hasEmbeddedMedia ? 15_000_000 : 500_000, {
+        preserveNewlines: true,
+      }),
+    };
+  });
 
   return new Promise((resolve, reject) => {
     const tx = db.transaction(["books", "chapters"], "readwrite");

@@ -6,10 +6,10 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const rawNext = searchParams.get("next");
-  const targetNext = (!rawNext || rawNext === "/studio" || rawNext === "/library")
-    ? "/discover"
+  const targetNext = (!rawNext || rawNext === "/studio")
+    ? "/library"
     : rawNext;
-  const safeNext = validateSafeRedirect(targetNext, "/discover");
+  const safeNext = validateSafeRedirect(targetNext, "/library");
 
   if (code) {
     const supabase = await createClient();
