@@ -58,7 +58,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="hidden md:flex flex-col w-60 border-r border-border bg-card p-4 gap-6 shrink-0 min-h-[calc(100vh-3.5rem)]">
+    <aside className="hidden md:flex flex-col w-60 border-r border-border bg-card p-4 gap-6 shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto self-start">
       {/* Navigation Section */}
       <div className="flex flex-col gap-1">
         <span className="px-2.5 text-[10px] font-mono font-medium tracking-widest text-muted-foreground uppercase">
