@@ -282,9 +282,6 @@ export function Navbar({ onOpenMobileMenu }: NavbarProps) {
                             {book.genres?.[0]?.name ? ` · ${book.genres[0].name}` : ""}
                           </p>
                         </div>
-                        <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-                          {book.estimated_read_time_minutes}m
-                        </span>
                       </Link>
                     ))}
                     <Link
