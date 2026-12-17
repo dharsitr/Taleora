@@ -52,34 +52,33 @@ export function CuratedShelves({ books }: CuratedShelvesProps) {
   }
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-border pb-3">
         <div>
-          <div className="flex items-center gap-2 text-amber-500 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Nocturnal Selection</span>
-          </div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Curated Tonight
+          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            Catalog Index
+          </span>
+          <h2 className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-foreground mt-0.5">
+            Curated Shelves
           </h2>
         </div>
-        <span className="text-xs text-muted-foreground self-start sm:self-auto">
-          Showing {filtered.length} of {books.length} titles
+        <span className="text-[11px] font-mono text-muted-foreground">
+          {filtered.length} / {books.length} TITLES
         </span>
       </div>
 
-      {/* Genre Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      {/* Genre Filter Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {genres.map((genre) => (
           <button
             key={genre}
             type="button"
             onClick={() => setSelectedGenre(genre)}
             className={cn(
-              "px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer",
+              "px-3 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors cursor-pointer",
               selectedGenre === genre
-                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                : "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border/60"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:text-foreground border border-border"
             )}
           >
             {genre}

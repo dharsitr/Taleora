@@ -90,31 +90,30 @@ export function BentoShowcase({ books, userStats }: BentoShowcaseProps) {
   const trendingNovellas = books.slice(0, 4);
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-5">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-border pb-3">
         <div>
-          <div className="inline-flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider mb-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>The Taleora Experience</span>
-          </div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Crafted For Those Who Truly Read
+          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            Reading Environment
+          </span>
+          <h2 className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-foreground mt-0.5">
+            Reader &amp; Cadence
           </h2>
         </div>
         <Link
           href="/discover"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline group"
+          className="inline-flex items-center gap-1.5 text-xs font-mono text-accent hover:underline group"
         >
-          <span>Explore all collections</span>
+          <span>Explore catalog</span>
           <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      {/* Modern Bento Grid */}
+      {/* Structural 2-Column Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-        {/* Card 1: Interactive Distraction-Free Reader Preview (Large Card) */}
-        <div className="md:col-span-7 rounded-2xl border border-border/80 bg-card p-5 sm:p-6 flex flex-col justify-between shadow-sm relative overflow-hidden group hover:border-primary/40 transition-all">
+        {/* Card 1: Interactive Distraction-Free Reader Preview */}
+        <div className="md:col-span-7 rounded-md border border-border bg-card p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-2">

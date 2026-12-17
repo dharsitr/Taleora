@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
+import { Sidebar } from "./Sidebar";
 import { MobileNav } from "./MobileNav";
 import { Footer } from "./Footer";
 import { PwaRegistration } from "@/components/pwa/PwaRegistration";
@@ -46,17 +47,18 @@ export function AppShell({ children }: AppShellProps) {
         Skip to main story content
       </a>
 
-      {/* Top Floating Glassmorphism Navbar */}
+      {/* Top Structural Navigation Bar */}
       <Navbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
-      {/* Main Layout Area - Clean Full Width Centered Workspace */}
+      {/* Main Layout Area: Left Sidebar Rail + Catalog Workspace */}
       <div className="flex-1 flex w-full">
+        {!isAuthPage && <Sidebar />}
         <main
           id="main-content"
           className={`flex-1 min-w-0 flex flex-col w-full ${
             isAuthPage
-              ? "max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12 pb-24 md:pb-12"
-              : "max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-10 pb-24 md:pb-10 gap-8 sm:gap-14"
+              ? "max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 pb-24 md:pb-12"
+              : "max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-24 md:pb-12 gap-8 sm:gap-10"
           }`}
         >
           {children}

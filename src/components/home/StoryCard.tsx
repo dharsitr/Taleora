@@ -25,44 +25,33 @@ export function StoryCard({ book }: StoryCardProps) {
   const bookHref = `/books/${book.slug}`;
 
   return (
-    <div className="group relative flex flex-col rounded-2xl border border-border/80 bg-card overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/50 hover:-translate-y-1">
+    <div className="group relative flex flex-col rounded-md border border-border bg-card overflow-hidden transition-colors hover:border-foreground/30">
       {/* Visual Cover Banner */}
       <div
-        className={`h-44 w-full bg-gradient-to-br ${gradient} p-5 flex flex-col justify-between text-white relative overflow-hidden`}
+        className={`h-44 w-full bg-gradient-to-br ${gradient} p-4 flex flex-col justify-between text-white relative overflow-hidden border-b border-border`}
       >
         {book.cover_image_url && (
           <Image
             src={book.cover_image_url}
             alt={book.title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             unoptimized={!book.cover_image_url.includes(".supabase.co") && !book.cover_image_url.startsWith("/")}
-            className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30 group-hover:from-black/75 transition-colors" />
-
-        {/* Decorative tactile spine crease effect */}
-        <div className="absolute left-0 top-0 bottom-0 w-3.5 book-spine-shadow z-10 pointer-events-none" />
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-white/20 z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
 
         <div className="relative z-10 flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge
-              variant="warm"
-              className="bg-black/55 text-white border-white/20 backdrop-blur-md text-[11px] font-medium"
-            >
+            <span className="px-2 py-0.5 rounded bg-black/60 text-white border border-white/15 text-[10px] font-mono uppercase tracking-wider">
               {genre}
-            </Badge>
+            </span>
 
-            {book.release_schedule && book.release_schedule !== "immediate" ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-[10px] text-emerald-300 font-medium backdrop-blur-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            {book.release_schedule && book.release_schedule !== "immediate" && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/60 border border-white/15 text-[10px] font-mono text-white/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 <span className="capitalize">{book.release_schedule}</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/40 border border-white/15 text-[10px] text-amber-200 font-medium backdrop-blur-md">
-                <span>Complete</span>
               </span>
             )}
           </div>
@@ -78,40 +67,37 @@ export function StoryCard({ book }: StoryCardProps) {
               setIsSaved(!isSaved);
             }}
             aria-label={isSaved ? "Remove from bookmarks" : "Save bookmark"}
-            className="w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+            className="w-7 h-7 rounded bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <Bookmark
-              className={`w-4 h-4 ${isSaved ? "fill-amber-400 text-amber-400" : ""}`}
+              className={`w-3.5 h-3.5 ${isSaved ? "fill-white text-white" : ""}`}
             />
           </button>
         </div>
 
         <div className="relative z-10">
           <Link href={bookHref}>
-            <h4 className="font-serif text-lg font-bold leading-snug line-clamp-2 text-white drop-shadow-xs hover:text-amber-200 transition-colors">
+            <h4 className="font-serif text-base font-semibold leading-snug line-clamp-2 text-white group-hover:underline">
               {book.title}
             </h4>
           </Link>
-          <span className="text-xs text-white/80 line-clamp-1 mt-0.5">
-            by {authorName}
+          <span className="text-[11px] text-white/80 line-clamp-1 mt-0.5 block">
+            {authorName}
           </span>
         </div>
       </div>
 
       {/* Card Body */}
-      <div className="flex-1 flex flex-col p-4 sm:p-5 gap-3">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <div className="flex items-center gap-1 text-amber-500 font-semibold">
-            <Star className="w-3.5 h-3.5 fill-amber-500" />
+      <div className="flex-1 flex flex-col p-4 gap-2.5">
+        <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-1 text-foreground">
+            <Star className="w-3 h-3 fill-foreground" />
             <span>{Number(book.average_rating).toFixed(1)}</span>
-            <span className="text-muted-foreground font-normal">
+            <span className="text-muted-foreground">
               ({book.ratings_count})
             </span>
           </div>
-          <div className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
-            <span>{book.estimated_read_time_minutes} min read</span>
-          </div>
+          <span>{book.estimated_read_time_minutes}M READ</span>
         </div>
 
         <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
