@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { saveOfflineBook } from "@/lib/offline/db";
+import { processPdfInBrowser } from "@/lib/manuscript/client-pdf";
 import type { BookContentModel, ReadingRenderMode } from "@/lib/manuscript/types";
 import type { OfflineBook, OfflineChapter } from "@/types/offline";
 
@@ -66,11 +67,122 @@ export function TempBookUploadModal({
     onClose();
   };
 
-  const startUpload = (file: File, chosenMode: ReadingRenderMode) => {
+  const saveModelToOfflineLibrary = async (
+    model: BookContentModel,
+    expiresAt: string
+  ) => {
+    const hasReadableContent = model.chapters.some(
+      (ch) =>
+        (ch.wordCount && ch.wordCount > 0) ||
+        (ch.proseContent && ch.proseContent.trim().length > 0) ||
+        (ch.blocks &&
+          ch.blocks.some(
+            (b) => b.type === "image" || (b.text && b.text.trim().length > 0)
+          ))
+    );
+
+    if (!hasReadableContent) {
+      setErrorMsg(
+        "No readable text or pages could be extracted from this file."
+      );
+      setStage("upload");
+      return;
+    }
+
+    const uid =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().slice(0, 12)
+        : Math.random().toString(36).slice(2, 14);
+
+    const bookId = `temp-${uid}`;
+    const bookSlug = `temp-${uid}`;
+
+    const chapters: OfflineChapter[] = model.chapters.map((ch, idx) => ({
+      id: `${bookId}-ch-${idx + 1}`,
+      book_id: bookId,
+      chapter_number: ch.chapterNumber || idx + 1,
+      title: ch.title || `Chapter ${idx + 1}`,
+      slug: ch.slug || `chapter-${idx + 1}`,
+      content: ch.proseContent,
+      word_count: ch.wordCount,
+      estimated_read_minutes: ch.estimatedReadMinutes,
+    }));
+
+    const totalBytes = chapters.reduce((sum, c) => sum + c.content.length, 0);
+
+    const offlineBook: OfflineBook = {
+      id: bookId,
+      title: model.metadata.title,
+      slug: bookSlug,
+      subtitle: model.metadata.subtitle || null,
+      description:
+        model.metadata.description ||
+        `Temporary personal ${model.metadata.sourceFormat.toUpperCase()} book (available for 30 days).`,
+      cover_image_url: null,
+      cover_gradient: "from-amber-800 via-stone-900 to-zinc-950",
+      cover_data_url: model.metadata.coverDataUrl ?? null,
+      author: {
+        id: "personal-upload",
+        name: model.metadata.authorName || "Personal Upload",
+        slug: "personal-upload",
+        avatar_url: null,
+      },
+      genres: [
+        {
+          id: "temp-read",
+          name: "30-Day Read",
+          slug: "temp-read",
+        },
+      ],
+      total_chapters: chapters.length,
+      downloaded_at: new Date().toISOString(),
+      size_bytes: totalBytes,
+      status: "ready",
+      is_temporary: true,
+      expires_at: expiresAt,
+      source_format: model.metadata.sourceFormat,
+      reading_mode: model.mode,
+    };
+
+    await saveOfflineBook(offlineBook, chapters);
+    setProgress(100);
+    setCreatedBook({
+      slug: bookSlug,
+      title: offlineBook.title,
+      chaptersCount: chapters.length,
+      expiresAt,
+    });
+    setStage("ready");
+    onSuccess();
+  };
+
+  const startUpload = async (file: File, chosenMode: ReadingRenderMode) => {
     setFileName(file.name);
     setErrorMsg(null);
     setStage("processing");
     setProgress(10);
+
+    const defaultExpiresAt = new Date(
+      Date.now() + 30 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    // Process PDFs directly in the browser using pdfjs-dist (supports illustrated/image-only PDFs & bypasses serverless size limits)
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+      try {
+        const model = await processPdfInBrowser(file, chosenMode, (pct) => {
+          setProgress(pct);
+        });
+        await saveModelToOfflineLibrary(model, defaultExpiresAt);
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Could not process this PDF in your browser."
+        );
+        setStage("upload");
+      }
+      return;
+    }
 
     const formData = new FormData();
     formData.append("file", file);
@@ -96,91 +208,9 @@ export function TempBookUploadModal({
         }
 
         const model = data.result as BookContentModel;
-        const hasReadableContent = model.chapters.some(
-          (ch) =>
-            (ch.wordCount && ch.wordCount > 0) ||
-            (ch.proseContent && ch.proseContent.trim().length > 0) ||
-            (ch.blocks && ch.blocks.some((b) => b.type === "image" || (b.text && b.text.trim().length > 0)))
-        );
-
-        if (!hasReadableContent) {
-          setErrorMsg(
-            "No readable text could be extracted from this file. If this is a scanned image-only PDF, please run OCR first or upload an EPUB, DOCX, or TXT file."
-          );
-          setStage("upload");
-          return;
-        }
-
         const expiresAt =
-          typeof data.expiresAt === "string"
-            ? data.expiresAt
-            : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-
-        const uid =
-          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-            ? crypto.randomUUID().slice(0, 12)
-            : Math.random().toString(36).slice(2, 14);
-
-        const bookId = `temp-${uid}`;
-        const bookSlug = `temp-${uid}`;
-
-        const chapters: OfflineChapter[] = model.chapters.map((ch, idx) => ({
-          id: `${bookId}-ch-${idx + 1}`,
-          book_id: bookId,
-          chapter_number: ch.chapterNumber || idx + 1,
-          title: ch.title || `Chapter ${idx + 1}`,
-          slug: ch.slug || `chapter-${idx + 1}`,
-          content: ch.proseContent,
-          word_count: ch.wordCount,
-          estimated_read_minutes: ch.estimatedReadMinutes,
-        }));
-
-        const totalBytes = chapters.reduce((sum, c) => sum + c.content.length, 0);
-
-        const offlineBook: OfflineBook = {
-          id: bookId,
-          title: model.metadata.title,
-          slug: bookSlug,
-          subtitle: model.metadata.subtitle || null,
-          description:
-            model.metadata.description ||
-            `Temporary personal ${model.metadata.sourceFormat.toUpperCase()} book (available for 30 days).`,
-          cover_image_url: null,
-          cover_gradient: "from-amber-800 via-stone-900 to-zinc-950",
-          cover_data_url: model.metadata.coverDataUrl ?? null,
-          author: {
-            id: "personal-upload",
-            name: model.metadata.authorName || "Personal Upload",
-            slug: "personal-upload",
-            avatar_url: null,
-          },
-          genres: [
-            {
-              id: "temp-read",
-              name: "30-Day Read",
-              slug: "temp-read",
-            },
-          ],
-          total_chapters: chapters.length,
-          downloaded_at: new Date().toISOString(),
-          size_bytes: totalBytes,
-          status: "ready",
-          is_temporary: true,
-          expires_at: expiresAt,
-          source_format: model.metadata.sourceFormat,
-          reading_mode: model.mode,
-        };
-
-        await saveOfflineBook(offlineBook, chapters);
-        setProgress(100);
-        setCreatedBook({
-          slug: bookSlug,
-          title: offlineBook.title,
-          chaptersCount: chapters.length,
-          expiresAt,
-        });
-        setStage("ready");
-        onSuccess();
+          typeof data.expiresAt === "string" ? data.expiresAt : defaultExpiresAt;
+        await saveModelToOfflineLibrary(model, expiresAt);
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "Could not save temporary book.");
         setStage("upload");
