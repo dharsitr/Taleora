@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AuthVisualSide } from "@/components/auth/AuthVisualSide";
+import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { validateSafeRedirect } from "@/lib/security/validation";
 
 function LoginForm() {
@@ -95,25 +96,22 @@ function LoginForm() {
 
         {/* Right Authentication Form Panel */}
         <div className="lg:col-span-6 w-full max-w-lg mx-auto">
-          <div className="rounded-3xl border border-border/80 bg-card/85 backdrop-blur-xl p-6 sm:p-10 shadow-2xl flex flex-col gap-6 relative overflow-hidden">
-            {/* Subtle Amber Glow in Corner */}
-            <div className="absolute -top-20 -right-20 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
+          <div className="rounded-md border border-border bg-card p-6 sm:p-8 flex flex-col gap-5">
             {/* Brand Header */}
-            <div className="flex flex-col items-center sm:items-start text-center sm:text-left gap-2">
+            <div className="flex flex-col items-start text-left gap-1.5">
               <div className="flex items-center gap-2 mb-1">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-600 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-600/25">
-                  <BookOpen className="w-5 h-5" />
+                <div className="w-7 h-7 rounded bg-primary text-primary-foreground flex items-center justify-center">
+                  <BookOpen className="w-3.5 h-3.5" />
                 </div>
-                <span className="font-serif text-xl font-bold tracking-tight text-foreground">
+                <span className="font-sans text-base font-semibold tracking-tight text-foreground">
                   Taleora
                 </span>
               </div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                Welcome Back, Reader
+              <h1 className="font-sans text-2xl font-semibold tracking-tight text-foreground">
+                Sign in to your library
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground">
-                Enter your credentials to access your personal library and reading streaks.
+                Access your saved books, reading cadence, and author studio.
               </p>
             </div>
 
@@ -132,6 +130,21 @@ function LoginForm() {
                 <span>{errorMessage}</span>
               </div>
             )}
+
+            {/* Google OAuth */}
+            <GoogleOAuthButton
+              next={next}
+              label="Continue with Google"
+              onError={(msg) => setErrorMessage(msg)}
+            />
+
+            <div className="relative flex items-center">
+              <div className="flex-grow border-t border-border" />
+              <span className="px-2.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                or email
+              </span>
+              <div className="flex-grow border-t border-border" />
+            </div>
 
             {/* Login Form */}
             <form onSubmit={handleLogin} className="flex flex-col gap-4">

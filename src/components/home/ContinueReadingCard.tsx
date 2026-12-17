@@ -1,8 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
-import { BookMarked, Play, Clock, Sparkles, Flame } from "lucide-react";
+import { Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 
 interface ReadingProgress {
   progress_percentage: number;
@@ -96,17 +95,6 @@ export function ContinueReadingCard({ progress }: Props) {
               <Button size="md" className="w-full md:w-auto gap-2">
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Resume</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-                className="w-full md:w-auto h-11 px-5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-400 text-white shadow-xl shadow-amber-500/25 border border-amber-400/40 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer gap-2"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Resume Chapter {chapterNum}</span>
               </Button>
             </Link>
           </div>
