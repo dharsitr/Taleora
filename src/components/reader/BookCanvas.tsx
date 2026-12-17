@@ -347,11 +347,11 @@ export function SingleBookPageContent({
                       <span>Story Completed</span>
                     </div>
                     <Link
-                      href={`/books/${bookSlug}`}
+                      href={bookSlug.startsWith("temp-") ? "/library" : `/books/${bookSlug}`}
                       className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 underline underline-offset-4"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
-                      <span>Return to Book Overview</span>
+                      <span>{bookSlug.startsWith("temp-") ? "Return to My Library" : "Return to Book Overview"}</span>
                     </Link>
                   </div>
                 )}

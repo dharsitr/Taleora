@@ -81,10 +81,10 @@ export function ReaderFooterNav({
                 You have reached the conclusion of this story.
               </p>
             </div>
-            <Link href={`/books/${bookSlug}`}>
+            <Link href={bookSlug.startsWith("temp-") ? "/library" : `/books/${bookSlug}`}>
               <Button size="sm" variant="outline" className="gap-2 mt-1">
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Return to Book Overview</span>
+                <span>{bookSlug.startsWith("temp-") ? "Return to My Library" : "Return to Book Overview"}</span>
               </Button>
             </Link>
           </div>

@@ -281,16 +281,17 @@ export function StoryReader({ data, isOfflineInitial = false }: StoryReaderProps
   }, []);
 
   const handleCloseAndExit = React.useCallback(() => {
+    const exitHref = book.slug.startsWith("temp-") ? "/library" : `/books/${book.slug}`;
     foleyAudio.playBookSpineThud();
     if (bookCoverState === "closed" || bookCoverState === "closing") {
-      router.push(`/books/${book.slug}`);
+      router.push(exitHref);
       return;
     }
     setBookCoverState("closing");
     setTimeout(() => {
       setBookCoverState("closed");
       setTimeout(() => {
-        router.push(`/books/${book.slug}`);
+        router.push(exitHref);
       }, 180);
     }, 560);
   }, [bookCoverState, router, book.slug]);

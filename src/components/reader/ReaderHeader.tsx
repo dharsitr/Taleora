@@ -84,9 +84,9 @@ export function ReaderHeader({
             </button>
           ) : (
             <Link
-              href={`/books/${bookSlug}`}
+              href={bookSlug.startsWith("temp-") ? "/library" : `/books/${bookSlug}`}
               className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors group cursor-pointer shrink-0"
-              title="Exit Reader to Book Details"
+              title={bookSlug.startsWith("temp-") ? "Exit Reader to My Library" : "Exit Reader to Book Details"}
             >
               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border/80 flex items-center justify-center group-hover:bg-secondary transition-colors">
                 <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
