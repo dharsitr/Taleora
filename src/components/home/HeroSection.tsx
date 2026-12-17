@@ -59,11 +59,6 @@ export function HeroSection({ featuredBook, userStats }: HeroSectionProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Column: Swiss Typographic Headline & Actions */}
         <div className="lg:col-span-7 flex flex-col gap-5 text-left">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-secondary border border-border text-[11px] font-mono uppercase tracking-wider text-muted-foreground w-fit">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span>Catalog &amp; Independent Press</span>
-          </div>
-
           <h1 className="font-sans text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-foreground leading-[1.1]">
             A quiet catalog for{" "}
             <span className="font-serif italic font-normal text-foreground">

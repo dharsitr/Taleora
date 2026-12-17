@@ -96,6 +96,21 @@ export function TempBookUploadModal({
         }
 
         const model = data.result as BookContentModel;
+        const hasReadableContent = model.chapters.some(
+          (ch) =>
+            (ch.wordCount && ch.wordCount > 0) ||
+            (ch.proseContent && ch.proseContent.trim().length > 0) ||
+            (ch.blocks && ch.blocks.some((b) => b.type === "image" || (b.text && b.text.trim().length > 0)))
+        );
+
+        if (!hasReadableContent) {
+          setErrorMsg(
+            "No readable text could be extracted from this file. If this is a scanned image-only PDF, please run OCR first or upload an EPUB, DOCX, or TXT file."
+          );
+          setStage("upload");
+          return;
+        }
+
         const expiresAt =
           typeof data.expiresAt === "string"
             ? data.expiresAt

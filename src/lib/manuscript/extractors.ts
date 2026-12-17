@@ -763,7 +763,7 @@ export async function extractPdf(
     const pdfPath = join(workDir, "input.pdf");
     await writeFile(pdfPath, bytes);
 
-    // 1. Try Poppler pdftotext
+    // 1. Try Poppler pdftotext, then serverless unpdf (PDF.js), then pure-TS stream fallback
     try {
       const { stdout } = await execFileAsync("pdftotext", ["-layout", pdfPath, "-"], {
         timeout: 25_000,
@@ -775,11 +775,19 @@ export async function extractPdf(
       }
       pageCount = Math.max(1, extractedPagesText.length);
     } catch {
-      // Fallback to pure-TS extractor
-      const pure = extractPdfTextPureTs(bytes);
-      pageCount = pure.pageCount;
-      extractedPagesText = pure.text ? [pure.text] : [];
-      warnings.push("Poppler pdftotext unavailable; used built-in PDF stream extractor.");
+      try {
+        const { extractText } = await import("unpdf");
+        // Pass a fresh Uint8Array copy since PDF.js may detach/transfer the buffer
+        const pdfResult = await extractText(new Uint8Array(bytes), { mergePages: false });
+        pageCount = Math.max(1, pdfResult.totalPages || pdfResult.text.length || 1);
+        extractedPagesText = pdfResult.text.map((p) => p.trim());
+      } catch {
+        // Last-resort pure-TS stream extractor
+        const pure = extractPdfTextPureTs(bytes);
+        pageCount = pure.pageCount;
+        extractedPagesText = pure.text ? [pure.text] : [];
+        warnings.push("Used fallback PDF stream extractor; complex font encodings may be incomplete.");
+      }
     }
 
     // 2. Check for scanned PDF (very low text density)
